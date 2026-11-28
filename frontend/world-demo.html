@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Dev-only page: `npm run dev`, then open /world-demo.html. Not part of the production build. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>World demo</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+      #stage { position: fixed; inset: 0; background: #000; }
+      #panel {
+        position: fixed; top: 8px; left: 8px; z-index: 10; display: flex; flex-wrap: wrap; gap: 4px;
+        max-width: 360px; padding: 6px; font: 12px/1.3 monospace; color: #fdf6e3;
+        background: rgba(43, 29, 46, 0.85); border: 1px solid #fdf6e3;
+      }
+      #panel button { font: inherit; cursor: pointer; }
+      #log { flex-basis: 100%; min-height: 1.3em; color: #ffd87a; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"><canvas id="world"></canvas></div>
+    <div id="panel">
+      <button id="pause">Pause</button>
+      <button id="resume">Resume</button>
+      <span id="tp"></span>
+      <div id="log">move: WASD / arrows / stick · Shift run · Enter at a door · click to walk</div>
+    </div>
+    <script type="module" src="/src/world/demo.js"></script>
+  </body>
+</html>

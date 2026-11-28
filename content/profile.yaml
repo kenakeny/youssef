@@ -1,0 +1,13 @@
+name: Youssef Kenawy
+title: Computer Science Student | Software Engineering & AI
+tagline: I enjoy building software, working with AI, and making games.
+about: |
+  Hi! I'm a final-year Computer Science student specializing in AI at the British University in Egypt. I'm mainly interested in software engineering, backend development and AI/ML.
+  I've worked on backend systems, ML pipelines, RAG applications and AI agents through my internships and personal projects. Python is my main language, but I also enjoy game development and working with other technologies depending on the project.
+  I like figuring out how a system should work, building it, testing it and improving it when something breaks. This website is a collection of some of the things I've worked on so far.
+location: Cairo, Egypt
+email: youssefkenawy05@gmail.com
+links:
+  - { label: GitHub, url: "https://github.com/kenakeny", icon: github }
+  - { label: LinkedIn, url: "https://www.linkedin.com/in/youssef-abdelazim-70a251296/", icon: linkedin }
+  - { label: Email, url: "mailto:youssefkenawy05@gmail.com", icon: mail }

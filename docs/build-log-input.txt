@@ -1,0 +1,119 @@
+[router] run 63df319b41 mode=powerhouse roles={'triage': 'haiku', 'planner': 'opus', 'worker': 'sonnet', 'granular': 'haiku', 'explainer': 'haiku'}
+[router] powerhouse:planner -> opus (claude_cli:claude-opus-5-5)
+[router]    ok 156,891 tok, 100.9s, API-equiv $0.4463
+[router] powerhouse:worker -> sonnet (claude_cli:claude-sonnet-5-5)
+[router]    ok 643,063 tok, 92.4s, API-equiv $0.3914
+[router] powerhouse:granular -> haiku (claude_cli:claude-haiku-5-5)
+[router]    ok 484,359 tok, 51.1s, API-equiv $0.0179
+[router] powerhouse:explainer -> haiku (claude_cli:claude-haiku-5-5)
+[router]    ok 418,010 tok, 40.7s, API-equiv $0.0155
+I could not re-run the tests this session. Both `npm test` attempts were blocked by a permission prompt, so the "54 tests pass" claim is still the executor's, not mine. I did re-read all four main source files, grepped the folder, and counted the tests.
+
+## What was planned
+
+Build the input layer in `frontend/src/input/`: a keyboard, mouse and gamepad layer that turns raw events into named actions (`up`, `confirm`, `menu`…). It also needed a small React wrapper and Vitest tests. The plan's main rules were:
+
+- **No JSX.** Files are `.js`, and `react.js` uses `React.createElement`.
+- **No new dependencies.**
+- **Look up `requestAnimationFrame` at call time**, so fake timers in tests can replace it.
+- **Bindings live in one data file**, so rebinding a key means editing `bindings.js` only.
+
+## What was done, file by file
+
+**`bindings.js`** (data only, no logic)
+- Maps each action to its keyboard codes, e.g. `up: ['KeyW','ArrowUp']`. It uses `KeyboardEvent.code`, so W stays the same key on AZERTY.
+- `GAMEPAD_BUTTONS` uses standard-mapping indices: button 0 is confirm (A/✕), 12–15 are the D-pad.
+- Tunable numbers: `DEADZONE 0.2`, `STICK_FLICK 0.5`, `REPEAT_DELAY 350`, `REPEAT_INTERVAL 110`.
+- `TEXT_FIELD_ALLOWED = ['Escape']`: the only key that still works while you're typing.
+
+**`glyphs.js`**
+- `glyph(action, device)` returns the label to show in the HUD: `glyph('confirm','gamepad')` gives `'✕'`, `glyph('confirm','keyboard')` gives `'Enter'`.
+- `'mouse'` falls through to the keyboard table. An unknown action returns `''`.
+- Lines 30–31 have two stacked JSDoc comments. Harmless, but one is redundant.
+
+**`index.js`** (the core, `createInput`)
+- **Keyboard:** `keydown` ignores Ctrl/Meta/Alt combos and keys typed into text fields. Otherwise it sets the active device to keyboard, calls `preventDefault` (so Space doesn't scroll), and fires the action. Browser auto-repeat (`e.repeat`) is ignored, because the layer does its own repeat.
+- **Direction repeat:** the first press fires once. After 350 ms it fires again, then every 110 ms until release. So holding Down gives calls at 0, 350, 460, 570 ms.
+- **Gamepad poll:** each animation frame it reads the pad with the newest `timestamp`, works out which buttons and stick flicks are held, and fires press events only for new holds.
+- **Movement:** `getMove()` adds the keyboard vector, the stick (with a radial deadzone), and the D-pad. If the total is longer than 1 it's scaled down. Example: W+D gives `(1, -1)`, which is normalised to about `(0.707, -0.707)`.
+- **Shared sources:** a direction held on both keyboard and gamepad fires once. Releasing one source doesn't stop the action while the other still holds it.
+- **Blur:** losing window focus clears all held keys, so nothing gets stuck.
+- **Listeners:** `on`, `onPointer` and `onDeviceChange` each return an unsubscribe function. A listener that throws is logged and does not stop the loop.
+- **Deviation:** the plan's `-0` fix was arithmetic. The code uses `x || 0`, which also turns `NaN` into `0`. Fine here.
+
+**`react.js`**
+- `InputProvider` puts the input object into context.
+- `useInput()` throws `'useInput must be used inside <InputProvider>'` when there's no provider.
+- `useInputAction(action, fn, deps, { enabled })` subscribes in an effect and removes the listener on unmount. It keeps `fn` in a ref, so the latest handler runs without resubscribing.
+- `useActiveDevice()` re-renders the component when the device changes.
+- Nit: `useActiveDevice` passes a new subscribe function every render, so React resubscribes each time. It works, but a `useCallback` would avoid that.
+
+**`testutil.js`** (not in the plan)
+- A shared helper that is not a test file. It holds the fake-timer list, `down`/`up` key helpers, `makePad` and `stubPads`, and `frame()`, which advances one 16 ms frame.
+- It's excluded from the test run because Vitest only picks up `*.test.js`.
+
+**Test files (7):** `keyboard`, `textfield`, `repeat`, `gamepad`, `device`, `glyphs`, `react`. I did not re-read their contents this session. The grep counted 40 literal `it(`/`test(` calls, against the executor's 54. That gap may be `it.each` or parametrised cases, but I haven't confirmed it.
+
+**Not changed:** `docs/contracts/input.md`. The optional `fn(device)` note on line 35 was not applied.
+
+## Checks I ran this session
+
+- **Imports:** every import in `frontend/src/input/` is `react`, `vitest`, `@testing-library/react`, or a relative file in the folder. No stray imports.
+- **JSX:** no JSX tags in any file.
+- **Arithmetic:** I traced the contract examples by hand. Stick (0.6, 0) gives x = 0.5, which is inside the expected range. Stick (1, 1) gives length 1. Repeat timing matches the 349/350/460 ms expectations.
+- **Not run:** `npm test`, `vite build`.
+
+## What you should check
+
+1. **Run `npm test` in `frontend/`.** This is the main gap. Confirm all tests pass, and confirm the count is 54 and not 40.
+2. **Decide on the contract note.** Add the `fn(device)` clarification to `docs/contracts/input.md` line 35, or leave it.
+3. **Tidy `glyphs.js` lines 30–31** if you want the file clean.
+4. **Optional:** the `useCallback` fix for `useActiveDevice`.
+5. **Real hardware, later:** nothing imports `input/` yet, so the app doesn't exercise it. Test with a real gamepad once it's wired in. The unit tests use stubs.
+
+---
+Granular steps (haiku):
+Three of the four edit groups are done, and one is skipped. The 54 tests still pass across the 7 files.
+
+1. **Header comments: done.** I added `// Contract: docs/contracts/input.md` as line 1 of `bindings.js`, `glyphs.js`, `index.js` and `react.js`.
+2. **JSDoc lines: done.** Each signature line uses the contract's wording:
+   - `createInput`: `/** createInput({ target: window }) */`
+   - `glyph`: `/** glyph(action, device) */`. It sits above the existing JSDoc line so that line stays attached to the function.
+   - `InputProvider`: `/** <InputProvider input={input}>…</InputProvider> */`
+   - `useInput`: `/** useInput() */`
+   - `useInputAction`: `/** useInputAction(action, fn, deps, { enabled = true }) */`
+   - `useActiveDevice`: `/** useActiveDevice() */`
+3. **`docs/contracts/input.md` line 35: skipped.** The change is conditional on the step 9 clarification being accepted. Nothing I've seen says it was, and your notes say the `fn(device)` note was not applied. Say so and I'll make the change.
+4. **Style check: done, no changes needed.** All 12 `.js` files in `frontend/src/input/` end with a newline. None has tabs, semicolons at line ends, or double quotes, and none has odd indentation.
+
+I also ran `npm test --prefix frontend` after the edits: 7 files, 54 tests, all passing. I didn't run `vite build`, and the grep for JSX or stray imports from the plan is still not run.
+
+---
+Executor report:
+The input layer is in `frontend/src/input/`, and all 54 tests pass, run with `npm test --prefix frontend`. The run covered 7 test files. I also did not run the grep for JSX or stray imports from the plan, and `vite build` is not run either. I wrote `react.js` with `React.createElement`, so there's no JSX, and it imports only `react`.
+
+**What I added**
+- **`bindings.js`:** keyboard codes, gamepad buttons and axes, deadzone and repeat timings, all as data.
+- **`glyphs.js`:** `glyph(action, device)`. Mouse uses the keyboard labels, and an unknown action returns `''`.
+- **`index.js`:** `createInput` as in the contract, including the rAF gamepad poll and the repeat timers.
+- **`react.js`:** `InputProvider`, `useInput`, `useInputAction` and `useActiveDevice`.
+- **Tests:** `keyboard`, `textfield`, `repeat`, `gamepad`, `device`, `glyphs` and `react` test files.
+- **`testutil.js`:** a small shared helper file for the tests (fake timers, key events, a stubbed gamepad). It's not in the plan, so it's a small addition.
+
+**Deviations from the plan**
+- `getMove()` gets the D-pad from its own stored state rather than from the held-actions set, which would also have counted stick flicks.
+- The `-0` fix is `x || 0` instead of the plan's arithmetic.
+- I did not edit `docs/contracts/input.md`. The `fn(device)` note in plan step 9 was optional.
+
+**What the tests check**
+- **Keyboard:** every binding fires its action.
+- **Text fields:** typing keys don't fire while a text field is focused, and Escape still does.
+- **Repeat:** the timings are 349 ms for none, 350 ms for the first and 460 ms for the second.
+- **Gamepad:** deadzone and normalisation, press edge vs repeat, stick flick, most-recent pad, connect/disconnect and rumble.
+- **Device switching:** `activeDevice` moves keyboard → mouse → gamepad, and `onPointer` receives the event.
+- **React hooks:** `useActiveDevice` re-renders on a device change, `useInputAction` stops after unmount, and `useInput` outside a provider throws.
+
+---
+[powerhouse: planner=opus, worker=sonnet]
+[run 63df319b41] 4 call(s), 1,702,323 tokens, API-equivalent $0.8712
+

@@ -1,0 +1,57 @@
+# Source: Youssef Abdelazim CV (2026-11). Newest first.
+jobs:
+  - id: sarmad
+    company: Sarmad
+    role: AI Intern
+    location: Cairo, Egypt
+    start: 2026-07
+    end: 2026-08
+    highlights:
+      - Built the FastAPI backend for an ETF research platform, including endpoints for predictions, historical analysis, screening and user-uploaded data.
+      - Processed roughly 4 million ETF feature rows and engineered 40+ technical and market features using pandas and NumPy.
+      - Used walk-forward validation with leakage safeguards to evaluate ETF outperformance against category peers, achieving 0.757 ROC-AUC.
+      - Wrote 40+ tests for the API, ETL pipeline, data consistency and leakage checks.
+    stack: [FastAPI, Python, Pandas, NumPy, scikit-learn, pytest]
+    project_id: outperforming
+  - id: cib
+    company: Commercial International Bank (CIB)
+    role: Summer Intern
+    location: Cairo, Egypt
+    start: 2026-08
+    end: 2026-08
+    highlights:
+      - Completed CIB's Summer Internship Program, where I learned about banking IT operations, software development workflows, fintech and responsible use of generative AI.
+    stack: []
+    project_id: null
+  - id: andalusia-health
+    company: Andalusia Health
+    role: Artificial Intelligence Intern
+    location: Cairo, Egypt
+    start: 2025-07
+    end: 2025-09
+    highlights:
+      - Worked in a team of 3 to replace an Airtable-based workflow, building the backend using FastAPI, PostgreSQL and async SQLModel/SQLAlchemy.
+      - Implemented authentication using Argon2 password hashing, JWT access and refresh tokens, and Redis for token revocation.
+    stack: [FastAPI, PostgreSQL, SQLModel, SQLAlchemy, Redis, JWT]
+    project_id: null
+  - id: icthub
+    company: ICTHub
+    role: Machine Learning Trainee
+    location: Cairo, Egypt
+    start: 2025-07
+    end: 2025-07
+    highlights:
+      - Trained and evaluated supervised and unsupervised machine learning models across regression, classification and clustering workflows.
+      - Built an NLP customer support chatbot to answer common customer inquiries and assist with service requests.
+    stack: [Python, scikit-learn, Supervised ML, Unsupervised ML, NLP]
+    project_id: null
+
+education:
+  - school: The British University in Egypt
+    degree: B.Sc. Computer Science (Artificial Intelligence specialization)
+    location: Cairo, Egypt
+    gpa: "3.89"
+    rank: 9th
+    end: 2027-06
+    expected: true
+    coursework: [Data Structures and Algorithms, Analysis of Algorithms, Object-Oriented Programming, Operating Systems, Distributed Systems, Computer Networks, Databases, Software Engineering, Operations Research (Linear Programming), Embedded Systems]

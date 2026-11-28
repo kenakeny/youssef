@@ -1,0 +1,289 @@
+- id: bemo
+  title: BEMO — Autonomous Hospital Robot
+  summary: An autonomous hospital delivery robot in ROS 2 and Gazebo with SLAM, A*/Dijkstra planning and emergency preemption.
+  description: >-
+    BEMO is an autonomous mobile robot built in ROS 2 Jazzy and Gazebo Harmonic for a 24 x 14 m
+    simulated hospital. It maps corridors using SLAM Toolbox (5 cm occupancy grid), localizes with
+    AMCL, and navigates departments using custom 4- and 8-directional A* and Dijkstra planners with
+    wall-clearance penalties and Pure Pursuit / PID local controllers.
+
+    The system handles live 2D LiDAR obstacle detection, replanning and recovery, plus a
+    priority-queue delivery manager where priority-5 emergencies preempt routine deliveries and
+    resume them afterward. Access to restricted zones (ICU and Operating Theatre) is enforced by
+    authorization level, and a browser-based control panel lets operators dispatch orders, switch
+    planners/controllers, and track CSV and event metrics alongside offline nav benchmarks.
+  stack: [Python, ROS 2, Gazebo, SLAM, AMCL, A*, Dijkstra, Pure Pursuit, PID, NumPy, SciPy]
+  repo_url: null
+  demo_url: null
+  featured: true
+  category: systems
+  highlight: ROS 2 · SLAM · A* / Dijkstra
+- id: outperforming
+  title: Overperforming
+  summary: An ETF prediction and screening system I worked on at Sarmad, achieving 0.757 ROC-AUC.
+  description: >-
+    During my internship at Sarmad, I worked on predicting whether an ETF would outperform other
+    ETFs in its category. I worked with roughly 4 million feature rows and engineered 40+ features.
+    A big part of the project was making sure there was no data leakage, especially since we were
+    predicting future returns, so I used walk-forward validation with a gap between training and
+    testing.
+
+    I also built the FastAPI backend for the React interface, which allows users to screen ETFs and
+    upload their own price data for scoring. I wrote 40+ tests covering the API, ETL and leakage
+    checks.
+  stack: [Python, pandas, scikit-learn, XGBoost, CatBoost, FastAPI, React, TypeScript, Vite]
+  repo_url: https://github.com/kenakeny/outperforming
+  demo_url: null
+  featured: true
+  category: ai-ml
+  highlight: 0.757 ROC-AUC · 4M rows
+- id: zero2synced
+  title: Zero2Synced
+  summary: An agent that sets up Fivetran data pipelines from a user prompt.
+  description: >-
+    I built this for the Google x Devpost hackathon. The idea was to let someone set up a data
+    pipeline without having to figure out all the connectors and configurations themselves. The
+    agent goes through 7 steps using Google ADK, Gemini and Fivetran MCP. It figures out which
+    connectors are needed, asks the user to approve the plan, creates and tests the connections, and
+    selects the tables the user wants to sync.
+  stack: [Python, Google ADK, Gemini, Fivetran MCP, FastAPI, PostgreSQL, React, Docker, Fly.io]
+  repo_url: https://github.com/kenakeny/zero2synced
+  demo_url: https://zero2synced.fly.dev
+  featured: true
+  category: ai-ml
+  highlight: Google ADK · Live Demo
+- id: learngram
+  title: LearnGram
+  summary: A study tool that uses analogies to explain concepts from technical documents.
+  description: >-
+    The idea behind LearnGram was to make technical material easier to study without having to read
+    through the entire document every time. The system takes uploaded or scraped documents, extracts
+    concepts into a knowledge graph and retrieves relevant parts of the documents to generate
+    analogy cards. One thing I wanted to address was the accuracy of the analogies, so I added a
+    second model pass to check them against the source material. Users can also vote on the
+    analogies.
+  stack: [Python, FastAPI, PostgreSQL, pgvector, Next.js, TypeScript, Gemini, Ollama]
+  repo_url: https://github.com/kenakeny/learngram
+  demo_url: null
+  featured: true
+  category: ai-ml
+  highlight: Graph RAG · 2-Pass Verification
+- id: visionai
+  title: VisionAI
+  summary: An animal detection, classification and segmentation system using YOLO and VGG11.
+  description: >-
+    For this project, my team and I worked on three computer vision tasks: detecting animals,
+    classifying them and segmenting them. We experimented with YOLO and VGG11 and used class
+    weighting to deal with class imbalance in the dataset. YOLOv8 achieved a validation mAP50 of
+    0.814 for detection. We also used MLflow to track our experiments and FastAPI to expose all
+    three tasks through a single endpoint.
+  stack: [Python, PyTorch, YOLO, VGG11, FastAPI, Docker, MLflow]
+  repo_url: https://github.com/kenakeny/VisionAI
+  demo_url: null
+  featured: true
+  category: ai-ml
+  highlight: 0.814 mAP50 · 3 CV Tasks
+- id: fote
+  title: Factions of the Elite
+  summary: A multiplayer Discord RPG I built and ran, with 170+ users and 1,000+ commands per day.
+  description: >-
+    FOTE is a Discord RPG that I built and ran myself. Players can collect characters, join
+    factions, battle each other and trade through a marketplace. I implemented 5 different battle
+    formats, a gacha system with a pity mechanic and an economy with 2 currencies.
+
+    One of the more interesting parts of the project was dealing with concurrency, since multiple
+    players could be interacting with the same data at once. I used SQLite in WAL mode alongside
+    asyncio locks to handle concurrent updates to the economy and other game systems. I also worked
+    on role-based permissions and deployed the bot on Fly.io.
+  stack: [Python, discord.py, aiosqlite, SQLite, Pillow, Fly.io]
+  repo_url: https://github.com/kenakeny/Factions-of-The-Elite-Bot
+  demo_url: null
+  featured: true
+  category: systems
+  highlight: 170+ Users · 1k+ Cmds/Day
+- id: loan-default-classification
+  title: Loan Default Risk Classification
+  summary: Leakage-safe default prediction on 148,670 loans, reaching 0.8024 ROC-AUC and 0.6548 AP with CatBoost.
+  description: >-
+    Built an end-to-end imbalanced classification pipeline on 148,670 loan applications (24.64%
+    default rate). A major part of the work was auditing for target leakage before modeling: I
+    discovered that missingness in features like Interest_rate_spread, rate_of_interest and
+    Upfront_charges nearly revealed the target directly (99–100% missing on defaults vs ~0% on
+    non-defaults), and that credit_type = EQUI acted as a dataset shortcut (15,297 defaults out of
+    15,298 rows). Removing these prevented inflated scores and forced genuine generalization.
+
+    After a stratified 70/15/15 split, IQR outlier inspection, log1p transforms and engineered
+    financial ratios, I compared grouped Mutual Information, SFS and SBS feature selection, then
+    tuned Logistic Regression, Random Forest and GPU-accelerated CatBoost with MLflow tracking.
+    Using a validation-selected F1.5 threshold (0.27), CatBoost outperformed the other models with
+    0.6548 test Average Precision, 0.8024 ROC-AUC, 78.6% default recall and a small 0.0265
+    train-validation gap.
+  stack: [Python, Jupyter, CatBoost, scikit-learn, pandas, NumPy, MLflow, Matplotlib]
+  repo_url: null
+  demo_url: null
+  featured: false
+  category: ai-ml
+  highlight: 0.8024 ROC-AUC · 148k Loans
+- id: poland-apartment-pricing
+  title: Poland Apartment Price Prediction
+  summary: Tuned Random Forest regression on 18,905 Polish apartment listings, reaching 115,699 PLN RMSE and 10.92% MAPE.
+  description: >-
+    Predicted apartment sale prices across Polish cities using 18,905 listings and 28 raw features.
+    After an early 70/15/15 split, we dropped the 76%-missing condition column, added binary
+    missingness flags, log1p-transformed six right-skewed distance features, and engineered layout
+    and accessibility features (areaPerRoom, relativeFloor, isTopFloor, amenityCount,
+    nearestEssential and avgEssentialDistance) while preserving genuine high-end outliers.
+
+    I owned the Random Forest modeling and grouped Sequential Forward Selection (SFS) pipeline,
+    which cut 53 encoded columns down to 14 key features and lowered test RMSE from ~120.4k to
+    115.7k PLN. Tuned via 3-fold GridSearchCV with MLflow tracking (200 trees, max depth 20),
+    Random Forest beat Linear Regression (173,426 PLN RMSE) and Gradient Boosting (141,656 PLN
+    RMSE), finishing at 115,699 PLN RMSE, 75,216 PLN MAE and 10.92% MAPE on the held-out test set.
+  stack: [Python, Jupyter, scikit-learn, Random Forest, pandas, NumPy, MLflow, Seaborn]
+  repo_url: null
+  demo_url: null
+  featured: false
+  category: ai-ml
+  highlight: 115.7k PLN RMSE · 10.9% MAPE
+- id: fraud-detection-tabm
+  title: Credit Card Fraud Detection
+  summary: A TabM experiment that detected 55 out of 71 fraud cases with 9 false positives.
+  description: >-
+    I worked on credit card fraud detection using a heavily imbalanced dataset where only around
+    0.17% of transactions were fraudulent. I experimented with different sampling strategies and
+    loss functions for TabM, and selected the classification thresholds using the validation set.
+    Weighted sampling with binary cross-entropy achieved a PR-AUC of 0.8232 on the test set.
+  stack: [Python, Jupyter, PyTorch, TabM, pandas, scikit-learn]
+  repo_url: null
+  demo_url: null
+  featured: false
+  category: ai-ml
+  highlight: 0.8232 PR-AUC · 0.17% Positives
+- id: iot-sensor-forecasting
+  title: Water Treatment Sensor Forecasting
+  summary: Forecasting water-level sensor readings from the SWaT testbed.
+  description: >-
+    I worked on predicting water-level readings during normal operation of the SWaT testbed. I
+    compared ARIMA, vector autoregression and boosted tree models for both one-minute and 60-minute
+    forecasting. I used earlier observations for model selection, and CatBoost achieved the lowest
+    one-step RMSE in the comparison.
+  stack: [Python, Jupyter, pandas, statsmodels, scikit-learn, CatBoost, XGBoost]
+  repo_url: null
+  demo_url: null
+  featured: false
+  category: ai-ml
+  highlight: 1-min & 60-min Forecasting
+- id: endless-hour
+  title: Endless Hour
+  summary: A 2D action platformer built in Unity with 6 levels and multi-phase bosses.
+  description: >-
+    Endless Hour is a time-themed game that I worked on with my team. I was responsible for the
+    player controller, checkpoint system and sword attacks, as well as integrating fixes across the
+    different levels. I also worked on some of the enemies and bosses, including Coren's pursuit and
+    teleportation logic and Chronovar's combat logic and animations.
+  stack: [Unity, "C#", Unity Input System]
+  repo_url: https://github.com/kenakeny/Endless-Hour
+  demo_url: null
+  featured: false
+  category: games
+  highlight: 6 Levels · Multi-Phase Bosses
+- id: lumen
+  title: Lumen
+  summary: A 3D twin-stick dungeon crawler with procedurally generated rooms.
+  description: >-
+    I built Lumen using Panda3D. As the player moves through the dungeon, new rooms are generated
+    for them to explore. I implemented camera-relative movement and aiming, enemy patrol and chase
+    behavior, hazards and orb collection. I also added a high-score system that persists between
+    runs and wrote unit tests for the camera, scoring and save logic.
+  stack: [Python, Panda3D]
+  repo_url: https://github.com/kenakeny/Lumen
+  demo_url: null
+  featured: false
+  category: games
+  highlight: Procedural 3D Dungeons
+- id: nyc-rent
+  title: NYC Rental Analysis
+  summary: An analysis of 100,000+ Airbnb listings and Craigslist rental listings across NYC.
+  description: >-
+    My team and I wanted to compare short-term and long-term rentals in New York City. We cleaned
+    the Airbnb dataset, scraped Craigslist listings using Playwright and compared the two at the
+    neighbourhood and borough levels across all 5 boroughs. The notebooks look at differences in
+    prices, availability, room types and listing density.
+  stack: [Python, Jupyter, pandas, NumPy, SciPy, Seaborn, Playwright]
+  repo_url: https://github.com/kenakeny/NYC-rent-listings
+  demo_url: null
+  featured: false
+  category: ai-ml
+  highlight: 100k+ NYC Listings
+- id: cloud-resource-allocation
+  title: Cloud and Fog Resource Allocation
+  summary: Using NSGA-II to optimize execution time and energy consumption in cloud and fog environments.
+  description: >-
+    The problem we were trying to solve was how to allocate tasks across cloud and fog nodes while
+    minimizing both execution time and energy consumption. Since improving one objective can come at
+    the cost of the other, we used NSGA-II to find a set of solutions rather than a single
+    allocation. We also built a Tkinter interface to configure nodes, load tasks and visualize the
+    Pareto frontier.
+  stack: [Python, Tkinter, Matplotlib, NSGA-II]
+  repo_url: https://github.com/kenakeny/Cloud-Resources-Allocation-Using-NSGAII
+  demo_url: null
+  featured: false
+  category: systems
+  highlight: Multi-Objective NSGA-II
+- id: smart-parking-system
+  title: Smart Parking System
+  summary: An Arduino C++ automated car parking system with RFID, Bluetooth control, IR slot monitoring and servo gate.
+  description: >-
+    Built an automated vehicle entry and parking monitoring system in C++ on Arduino to minimize
+    manual intervention and improve access control. Four IR sensors monitor spot occupancy in real
+    time, each paired with an LED status indicator, while an LCD displays live slot and gate status
+    and a buzzer alerts when all spots are full.
+
+    Gate access is driven by a servo motor with a 5-second auto-close timer, supporting three
+    control modes: RFID card authentication for authorized entry, remote opening and closing over
+    Bluetooth (HC-06), and a manual push-button override.
+  stack: ["C++", Arduino, RFID, Bluetooth (HC-06), IR Sensors, Servo Motor, LCD]
+  repo_url: null
+  demo_url: null
+  featured: false
+  category: systems
+  highlight: Arduino C++ · RFID & Bluetooth
+- id: salesman-tracking
+  title: Salesman Tracking System
+  summary: A Java Swing and JDBC desktop application for managing sales teams, goals, commissions and reports.
+  description: >-
+    Built a role-based desktop application in Java with Swing and Apache Derby (JDBC) for tracking
+    field salesmen and sales operations. Admins can manage accounts, assign destinations, configure
+    commission rules, set sales goals and pay out commissions, while salesmen have a dedicated
+    dashboard to log sales records and view progress and reports.
+  stack: [Java, Java Swing, JDBC, Apache Derby, SQL]
+  repo_url: null
+  demo_url: null
+  featured: false
+  category: systems
+  highlight: Java Swing · JDBC Database
+- id: oss-sentinel
+  title: OSS Sentinel
+  summary: A hackathon project built using Python and JavaScript.
+  description: >-
+    OSS Sentinel is a project I worked on during a hackathon. The code from our build is available
+    in the repository.
+  stack: [Python, JavaScript, HTML, CSS]
+  repo_url: https://github.com/kenakeny/OSS-Sentinel
+  demo_url: null
+  featured: false
+  category: systems
+  highlight: Hackathon Build
+- id: oatest
+  title: OATest
+  summary: My Python solutions to coding assessment and NeetCode practice problems.
+  description: >-
+    I started this repository to prepare for online assessments and work through NeetCode 150. It
+    currently contains 36 documented problems covering topics such as arrays, linked lists, binary
+    trees and stacks.
+  stack: [Python]
+  repo_url: https://github.com/kenakeny/OATest
+  demo_url: null
+  featured: false
+  category: systems
+  highlight: 36 Documented Solutions

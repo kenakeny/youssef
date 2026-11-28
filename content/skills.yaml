@@ -1,0 +1,26 @@
+stack:
+  - category: Programming Languages
+    items: [Python, SQL, JavaScript, TypeScript, "C++", "C#", Java, Bash]
+  - category: Backend Engineering
+    items: [FastAPI, Flask, REST APIs, SQLAlchemy, SQLModel, AsyncIO]
+  - category: Databases
+    items: [PostgreSQL, Redis, SQLite, pgvector, MySQL, SQL Server]
+  - category: AI and LLM Engineering
+    items: [Google ADK, Gemini, Ollama, LangChain, LangGraph, RAG, MCP]
+  - category: Machine Learning and Computer Vision
+    items: [PyTorch, scikit-learn, TensorFlow, Hugging Face, YOLO, XGBoost, CatBoost, MLflow]
+  - category: Data Engineering and Analysis
+    items: [pandas, NumPy, SciPy, Jupyter, Matplotlib, Seaborn, Linear Programming]
+  - category: Frontend Development
+    items: [React, Next.js]
+  - category: Deployment and Developer Tools
+    items: [Docker, Git, Linux, pytest, Vitest, Fly.io, AWS, Kubernetes]
+  - category: Robotics and Embedded Systems
+    items: [ROS 2, Gazebo, SLAM, AMCL, A* / Dijkstra, Pure Pursuit, PID Control, Arduino]
+  - category: Game Development
+    items: [Unity, Panda3D]
+learning:
+  - area: AI and Machine Learning
+    topics: [Advanced neural networks, Data science, Time-series analysis]
+  - area: Cybersecurity
+    topics: [Code vulnerability analysis]
