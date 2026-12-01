@@ -31,6 +31,7 @@ def get_fetcher() -> Fetcher:
 
 
 EXCLUDED_REPOS = {"oatest", "oss-sentinel"}
+LANGUAGE_OVERRIDES = {"grand-theft-apparel": "Python"}
 
 
 def normalize(raw: list[dict], username: str = "") -> list[Repo]:
@@ -40,7 +41,7 @@ def normalize(raw: list[dict], username: str = "") -> list[Repo]:
             name=r["name"],
             description=r.get("description"),
             url=r["html_url"],
-            language=r.get("language"),
+            language=LANGUAGE_OVERRIDES.get(r["name"].lower(), r.get("language")),
             stars=r.get("stargazers_count", 0),
             pushed_at=r.get("pushed_at") or "",
             topics=r.get("topics") or [],
