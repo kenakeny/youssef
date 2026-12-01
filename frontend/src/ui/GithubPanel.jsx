@@ -27,7 +27,6 @@ export default function GithubPanel({ onClose }) {
                   <span className="card-text">{r.description || 'No description'}</span>
                   <span className="meta repo-meta">
                     {r.language && <span>● {r.language}</span>}
-                    <span>★ {r.stars}</span>
                     <span>{timeAgo(r.pushed_at)}</span>
                   </span>
                 </a>
