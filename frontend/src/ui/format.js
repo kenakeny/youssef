@@ -8,11 +8,11 @@ export function formatMonth(ym) {
   return `${MONTHS[Number(m[2]) - 1] ?? m[2]} ${m[1]}`
 }
 
-/** formatRange(start, end) -> 'Jul 2026 – Aug 2026' (a null end gives '… – Present') */
+/** formatRange(start, end) -> 'Jul 2026 - Aug 2026' (a null end gives '... - Present') */
 export function formatRange(start, end) {
-  if (!end) return `${formatMonth(start)} – Present`
+  if (!end) return `${formatMonth(start)} - Present`
   if (start === end) return formatMonth(start)
-  return `${formatMonth(start)} – ${formatMonth(end)}`
+  return `${formatMonth(start)} - ${formatMonth(end)}`
 }
 
 /** formatEducationEnd(end, expected) -> 'Expected May 2027' or 'May 2027' */

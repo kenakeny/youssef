@@ -30,7 +30,11 @@ def get_fetcher() -> Fetcher:
     return github_fetcher
 
 
-def normalize(raw: list[dict]) -> list[Repo]:
+EXCLUDED_REPOS = {"oatest", "oss-sentinel"}
+
+
+def normalize(raw: list[dict], username: str = "") -> list[Repo]:
+    excluded = EXCLUDED_REPOS | ({username.lower()} if username else set())
     repos = [
         Repo(
             name=r["name"],
@@ -42,7 +46,7 @@ def normalize(raw: list[dict]) -> list[Repo]:
             topics=r.get("topics") or [],
         )
         for r in raw
-        if not r.get("fork")
+        if not r.get("fork") and r["name"].lower() not in excluded
     ]
     return sorted(repos, key=lambda r: r.pushed_at, reverse=True)
 
@@ -61,7 +65,7 @@ async def get_repos(
     if hit and time.monotonic() - hit[0] < ttl:
         return hit[1]
     try:
-        repos = normalize(await fetcher(username, token))
+        repos = normalize(await fetcher(username, token), username)
     except Exception:
         if hit:
             return hit[1]

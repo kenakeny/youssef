@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- Sky / grass backdrop -->
+  <rect width="16" height="16" fill="#3f86b8"/>
+  <rect y="12" width="16" height="4" fill="#5a9a3f"/>
+  <rect y="13" width="16" height="3" fill="#3f7a3a"/>
+  <!-- Pixel cottage roof -->
+  <rect x="6" y="2" width="4" height="1" fill="#2b1d2e"/>
+  <rect x="4" y="3" width="8" height="1" fill="#c4473a"/>
+  <rect x="3" y="4" width="10" height="1" fill="#c4473a"/>
+  <rect x="2" y="5" width="12" height="2" fill="#8f2f2a"/>
+  <rect x="11" y="2" width="2" height="3" fill="#5e5a6b"/>
+  <!-- Walls -->
+  <rect x="3" y="7" width="10" height="6" fill="#2b1d2e"/>
+  <rect x="4" y="7" width="8" height="5" fill="#efe0b9"/>
+  <!-- Door & warm glowing window -->
+  <rect x="5" y="9" width="2" height="3" fill="#7d5034"/>
+  <rect x="9" y="8" width="2" height="2" fill="#ffd87a"/>
+</svg>

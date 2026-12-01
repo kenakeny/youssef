@@ -18,7 +18,7 @@ async function request(path, init = {}) {
       headers: { Accept: 'application/json', ...(init.headers ?? {}) },
     })
   } catch {
-    throw new ApiError(0, 'Network error — is the server running?')
+    throw new ApiError(0, 'Network error: is the server running?')
   }
   if (!res.ok) {
     let detail = res.statusText

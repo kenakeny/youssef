@@ -1,5 +1,26 @@
-# Source: GitHub profile README + Youssef Abdelazim AI/ML & SWE CVs. Newest first.
+# Source: GitHub profile README, LinkedIn, and Youssef Abdelazim AI/ML + SWE CVs. Newest first.
 jobs:
+  - id: ai-evaluator
+    company: Freelance (Self-Employed)
+    role: AI Evaluator
+    location: Remote
+    start: 2026-09
+    end: null
+    highlights:
+      - I evaluate AI output and create software engineering tasks for major AI labs.
+    stack: [Python, LLMs, Software Engineering, Code Evaluation]
+    project_id: null
+  - id: freelance-swe
+    company: Freelance (Contract)
+    role: Software Engineer
+    location: Remote
+    start: 2026-03
+    end: null
+    highlights:
+      - I built 3D Panda3D games and several backend APIs.
+      - Designed software systems that served over 1,000 concurrent users.
+    stack: [Python, FastAPI, Panda3D, AI, System Design]
+    project_id: null
   - id: sarmad
     company: Sarmad
     role: AI Intern
@@ -7,9 +28,9 @@ jobs:
     start: 2026-07
     end: 2026-08
     highlights:
-      - Built an ETF prediction pipeline processing ~4 million rows and engineered 40+ features using only information available at prediction time.
-      - Compared XGBoost, CatBoost, LightGBM and LSTM using walk-forward validation with leakage safeguards, achieving 0.757 ROC-AUC in predicting peer-outperforming ETFs.
-      - Built a FastAPI and React research platform for ETF screening, historical analysis and predictions on user-uploaded datasets, backed by 40+ automated tests for API behavior, ETL and lookahead-bias prevention.
+      - Built an ETF prediction pipeline over ~4 million rows and engineered 40+ features using only data available at prediction time.
+      - Compared XGBoost, CatBoost, LightGBM, and LSTM with walk-forward validation and leakage safeguards, hitting 0.757 ROC-AUC on peer outperformance.
+      - Built the FastAPI backend and React interface for screening ETFs and scoring uploaded datasets, with 40+ tests covering the API, ETL, and lookahead bias.
     stack: [Python, FastAPI, React, Pandas, NumPy, XGBoost, CatBoost, LightGBM, LSTM, scikit-learn, pytest]
     project_id: outperforming
   - id: cib
@@ -19,7 +40,7 @@ jobs:
     start: 2026-08
     end: 2026-08
     highlights:
-      - Completed training in banking IT, software development, fintech and responsible generative AI.
+      - Completed CIB's summer internship covering banking IT, software development, fintech, and responsible generative AI.
     stack: []
     project_id: null
   - id: andalusia-health
@@ -29,8 +50,8 @@ jobs:
     start: 2025-07
     end: 2025-09
     highlights:
-      - Replaced an Airtable workflow with an asynchronous FastAPI and PostgreSQL backend in a team of three, implementing authentication with Argon2, JWTs and Redis-backed token revocation.
-      - Automated internal workflows with n8n, reducing repetitive tasks by 30% and saving 8+ hours per week.
+      - Worked in a team of three to replace an Airtable workflow with an async FastAPI and PostgreSQL backend, using Argon2, JWTs, and Redis-backed token revocation.
+      - Automated internal workflows with n8n, cutting repetitive tasks by 30% and saving 8+ hours a week.
     stack: [FastAPI, PostgreSQL, SQLAlchemy, Redis, JWT, Argon2, n8n]
     project_id: null
   - id: icthub
@@ -40,8 +61,8 @@ jobs:
     start: 2025-07
     end: 2025-07
     highlights:
-      - Developed an NLP customer-support chatbot to answer common inquiries and assist with service requests.
-      - Applied supervised and unsupervised machine learning to customer segmentation and classification workflows.
+      - Built an NLP customer-support chatbot to answer common questions and help with service requests.
+      - Worked on supervised and unsupervised machine learning models for customer segmentation and classification.
     stack: [Python, scikit-learn, Supervised ML, Unsupervised ML, NLP]
     project_id: null
 

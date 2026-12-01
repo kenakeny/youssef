@@ -6,6 +6,8 @@ from tests.conftest import FakeFetcher, raw_repo
 REPOS = [
     raw_repo("old", "2024-01-01T00:00:00Z"),
     raw_repo("forked", "2025-06-01T00:00:00Z", fork=True),
+    raw_repo("testuser", "2025-07-01T00:00:00Z"),
+    raw_repo("OATest", "2025-08-01T00:00:00Z"),
     raw_repo("new", "2025-01-01T00:00:00Z", stars=3),
 ]
 

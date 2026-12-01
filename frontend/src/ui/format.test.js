@@ -8,9 +8,9 @@ describe('format', () => {
     expect(formatMonth('2026-01')).toBe('Jan 2026')
   })
   it('formats ranges', () => {
-    expect(formatRange('2026-07', '2026-08')).toBe('Jul 2026 – Aug 2026')
+    expect(formatRange('2026-07', '2026-08')).toBe('Jul 2026 - Aug 2026')
     expect(formatRange('2026-08', '2026-08')).toBe('Aug 2026')
-    expect(formatRange('2026-07', null)).toBe('Jul 2026 – Present')
+    expect(formatRange('2026-07', null)).toBe('Jul 2026 - Present')
   })
   it('formats education end', () => {
     expect(formatEducationEnd('2027-06', true)).toBe('Expected Jun 2027')

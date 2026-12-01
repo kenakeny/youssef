@@ -1,4 +1,4 @@
-# Youssef Kenawy — portfolio town
+# Youssef Kenawy - portfolio town
 
 A personal portfolio you walk through: a top-down pixel-art town where every building is a section
 (About, Experience, Projects, Skills, GitHub, Contact). Works with a PlayStation controller, keyboard, or mouse.
@@ -33,17 +33,17 @@ Sound effects only (no music): footsteps that match the ground (grass, dirt road
 in `frontend/public/sfx/`. Mute with the 🔊 button or "Sound" in the menu. See `docs/contracts/audio.md`.
 
 ## Editing content
-Everything personal lives in `content/*.yaml` (profile, experience, projects, skills, site). Edit and refresh —
+Everything personal lives in `content/*.yaml` (profile, experience, projects, skills, site). Edit and refresh,
 no restart. `content/_research.md` records where each fact came from.
 
 ## Structure
-- `src/` — FastAPI app (`src/__init__.py`, `config.py`, `dependencies.py`, `schemas/`, and one folder per API feature: `experience/`, `github/`, `health/`, `profile/`, `projects/`, `skills/`)
-- `tests/` — backend pytest suite
-- `content/` — YAML portfolio content (`profile.yaml`, `experience.yaml`, `projects.yaml`, `skills.yaml`, `site.yaml`)
-- `docs/` — spec and module contracts (the source of truth between modules)
-- `frontend/src/input/` — one input layer for gamepad, keyboard, mouse
-- `frontend/src/world/` — the procedurally drawn pixel town (`/world-demo.html` shows it alone)
-- `frontend/src/ui/` — HUD, pause menu, panels, spatial focus navigation
+- `src/`: FastAPI app (`src/__init__.py`, `config.py`, `dependencies.py`, `schemas/`, and one folder per API feature: `experience/`, `github/`, `health/`, `profile/`, `projects/`, `skills/`)
+- `tests/`: backend pytest suite
+- `content/`: YAML portfolio content (`profile.yaml`, `experience.yaml`, `projects.yaml`, `skills.yaml`, `site.yaml`)
+- `docs/`: spec and module contracts (the source of truth between modules)
+- `frontend/src/input/`: one input layer for gamepad, keyboard, mouse
+- `frontend/src/world/`: the procedurally drawn pixel town (`/world-demo.html` shows it alone)
+- `frontend/src/ui/`: HUD, pause menu, panels, spatial focus navigation
 
 ## Windows .exe
 `.venv\Scripts\python packaging\build.py` -> `dist/YoussefPortfolio.exe`, one file to send to anyone. See `packaging/README.md`.
