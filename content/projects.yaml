@@ -1,106 +1,137 @@
-- id: bemo
-  title: BEMO — Autonomous Hospital Robot
-  summary: An autonomous hospital delivery robot in ROS 2 and Gazebo with SLAM, A*/Dijkstra planning and emergency preemption.
+- id: voguecity
+  title: VogueCity (Vice Vogue) — Multimodal Fashion Captioning
+  summary: Upload a clothing item and generate product descriptions across five ONNX fusion models, with visual attribution and no PyTorch at inference time.
   description: >-
-    BEMO is an autonomous mobile robot built in ROS 2 Jazzy and Gazebo Harmonic for a 24 x 14 m
-    simulated hospital. It maps corridors using SLAM Toolbox (5 cm occupancy grid), localizes with
-    AMCL, and navigates departments using custom 4- and 8-directional A* and Dijkstra planners with
-    wall-clearance penalties and Pure Pursuit / PID local controllers.
+    Built multimodal fashion captioning models pairing FashionSigLIP (ViT) with GPT-2 and compared
+    them against a ResNet50-LSTM baseline on 43,108 products, testing early, intermediate (gated
+    cross-attention) and late fusion. Evaluated image and metadata fusion using product-group splits
+    and multi-seed experiments, with the late-fusion model reaching 0.674 METEOR and 0.343 BLEU-4 on
+    held-out data.
 
-    The system handles live 2D LiDAR obstacle detection, replanning and recovery, plus a
-    priority-queue delivery manager where priority-5 emergencies preempt routine deliveries and
-    resume them afterward. Access to restricted zones (ICU and Operating Theatre) is enforced by
-    authorization level, and a browser-based control panel lets operators dispatch orders, switch
-    planners/controllers, and track CSV and event metrics alongside offline nav benchmarks.
-  stack: [Python, ROS 2, Gazebo, SLAM, AMCL, A*, Dijkstra, Pure Pursuit, PID, NumPy, SciPy]
-  repo_url: null
+    Built and deployed a FastAPI and React application on Google Cloud Run serving five ONNX models
+    with batched inference, INT8 model support, interactive caption comparisons and visual
+    attribution.
+  stack: [Python, PyTorch, FashionSigLIP, GPT-2, ONNX Runtime, FastAPI, React, Google Cloud Run]
+  repo_url: https://github.com/kenakeny/Grand-Theft-Apparel
+  demo_url: https://gtapparelcaption-416332134000.africa-south1.run.app/
+  featured: true
+  category: ai-ml
+  highlight: 0.674 METEOR · 5 ONNX Models · Live Demo
+- id: bemo
+  title: BEMO — Autonomous Hospital Robot Fleet
+  summary: Three autonomous hospital delivery robots in ROS 2 and Gazebo with PSO fleet coordination, RL navigation, C++17 SLAM and emergency preemption.
+  description: >-
+    BEMO is a three-robot autonomous delivery fleet built in ROS 2 and Gazebo for a simulated
+    hospital. Particle Swarm Optimization (PSO) assigns tasks across the fleet with emergency
+    prioritization and corridor coordination, cutting emergency completion time by 61.1% compared to
+    a single PPO robot in Gazebo.
+
+    Trained and compared PPO and Double DQN (DDQN) navigation policies against classical controllers
+    (Pure Pursuit / PID), integrated with custom A* and Dijkstra path planners, 2D LiDAR safety
+    checks and a C++17 SLAM node.
+  stack: [Python, "C++17", ROS 2, Gazebo, PSO, PPO, DDQN, SLAM, A*, Dijkstra]
+  repo_url: https://github.com/kenakeny/Bemo-Hospital
   demo_url: null
   featured: true
   category: systems
-  highlight: ROS 2 · SLAM · A* / Dijkstra
+  highlight: -61.1% Emergency Time · PSO & RL Fleet
 - id: outperforming
-  title: Overperforming
-  summary: An ETF prediction and screening system I worked on at Sarmad, achieving 0.757 ROC-AUC.
+  title: Outperforming
+  summary: ETF prediction and screening platform built at Sarmad, achieving 0.757 ROC-AUC across ~4 million labelled records.
   description: >-
-    During my internship at Sarmad, I worked on predicting whether an ETF would outperform other
-    ETFs in its category. I worked with roughly 4 million feature rows and engineered 40+ features.
-    A big part of the project was making sure there was no data leakage, especially since we were
-    predicting future returns, so I used walk-forward validation with a gap between training and
-    testing.
+    Predicts which ETFs will outperform category peers over the next five trading days. Processed
+    roughly 4 million rows and engineered 40+ features using only information available at prediction
+    time, then compared XGBoost, CatBoost, LightGBM and LSTM under walk-forward validation with
+    strict leakage safeguards and cross-market transfer experiments (0.757 ROC-AUC).
 
-    I also built the FastAPI backend for the React interface, which allows users to screen ETFs and
-    upload their own price data for scoring. I wrote 40+ tests covering the API, ETL and leakage
-    checks.
-  stack: [Python, pandas, scikit-learn, XGBoost, CatBoost, FastAPI, React, TypeScript, Vite]
+    Served through a FastAPI and React web screener where users can inspect historical data and run
+    predictions on uploaded datasets, backed by 40+ automated tests for API behavior, ETL and
+    lookahead-bias prevention.
+  stack: [Python, Pandas, scikit-learn, XGBoost, CatBoost, LightGBM, LSTM, FastAPI, React, pytest]
   repo_url: https://github.com/kenakeny/outperforming
   demo_url: null
   featured: true
   category: ai-ml
-  highlight: 0.757 ROC-AUC · 4M rows
-- id: zero2synced
-  title: Zero2Synced
-  summary: An agent that sets up Fivetran data pipelines from a user prompt.
-  description: >-
-    I built this for the Google x Devpost hackathon. The idea was to let someone set up a data
-    pipeline without having to figure out all the connectors and configurations themselves. The
-    agent goes through 7 steps using Google ADK, Gemini and Fivetran MCP. It figures out which
-    connectors are needed, asks the user to approve the plan, creates and tests the connections, and
-    selects the tables the user wants to sync.
-  stack: [Python, Google ADK, Gemini, Fivetran MCP, FastAPI, PostgreSQL, React, Docker, Fly.io]
-  repo_url: https://github.com/kenakeny/zero2synced
-  demo_url: https://zero2synced.fly.dev
-  featured: true
-  category: ai-ml
-  highlight: Google ADK · Live Demo
-- id: learngram
-  title: LearnGram
-  summary: A study tool that uses analogies to explain concepts from technical documents.
-  description: >-
-    The idea behind LearnGram was to make technical material easier to study without having to read
-    through the entire document every time. The system takes uploaded or scraped documents, extracts
-    concepts into a knowledge graph and retrieves relevant parts of the documents to generate
-    analogy cards. One thing I wanted to address was the accuracy of the analogies, so I added a
-    second model pass to check them against the source material. Users can also vote on the
-    analogies.
-  stack: [Python, FastAPI, PostgreSQL, pgvector, Next.js, TypeScript, Gemini, Ollama]
-  repo_url: https://github.com/kenakeny/learngram
-  demo_url: null
-  featured: true
-  category: ai-ml
-  highlight: Graph RAG · 2-Pass Verification
-- id: visionai
-  title: VisionAI
-  summary: An animal detection, classification and segmentation system using YOLO and VGG11.
-  description: >-
-    For this project, my team and I worked on three computer vision tasks: detecting animals,
-    classifying them and segmenting them. We experimented with YOLO and VGG11 and used class
-    weighting to deal with class imbalance in the dataset. YOLOv8 achieved a validation mAP50 of
-    0.814 for detection. We also used MLflow to track our experiments and FastAPI to expose all
-    three tasks through a single endpoint.
-  stack: [Python, PyTorch, YOLO, VGG11, FastAPI, Docker, MLflow]
-  repo_url: https://github.com/kenakeny/VisionAI
-  demo_url: null
-  featured: true
-  category: ai-ml
-  highlight: 0.814 mAP50 · 3 CV Tasks
+  highlight: 0.757 ROC-AUC · 4M Rows
 - id: fote
   title: Factions of the Elite
-  summary: A multiplayer Discord RPG I built and ran, with 170+ users and 1,000+ commands per day.
+  summary: A multiplayer Discord RPG I co-developed and operated in production, serving 170+ users and 1,000+ commands per day.
   description: >-
-    FOTE is a Discord RPG that I built and ran myself. Players can collect characters, join
-    factions, battle each other and trade through a marketplace. I implemented 5 different battle
-    formats, a gacha system with a pity mechanic and an economy with 2 currencies.
+    A multiplayer Discord RPG with factions, gacha with a pity mechanic, party battles, tournaments,
+    a two-currency marketplace economy and a grid-based exam mini-game. Served 170+ users and around
+    1,000+ commands a day on Fly.io.
 
-    One of the more interesting parts of the project was dealing with concurrency, since multiple
-    players could be interacting with the same data at once. I used SQLite in WAL mode alongside
-    asyncio locks to handle concurrent updates to the economy and other game systems. I also worked
-    on role-based permissions and deployed the bot on Fly.io.
+    Built modular command handlers, role-based access control and CI-tested economy/game logic.
+    Handled concurrent player updates safely in SQLite using asynchronous access, WAL journaling and
+    asyncio locks.
   stack: [Python, discord.py, aiosqlite, SQLite, Pillow, Fly.io]
   repo_url: https://github.com/kenakeny/Factions-of-The-Elite-Bot
   demo_url: null
   featured: true
   category: systems
   highlight: 170+ Users · 1k+ Cmds/Day
+- id: learngram
+  title: LearnGram
+  summary: "Productive doom-scrolling: a personalized feed of analogies, memes and technical explanations generated with RAG and knowledge graphs."
+  description: >-
+    A learning platform that turns technical documentation into bite-sized analogies and posts using
+    RAG, vector search and knowledge graphs. Processed 1,000+ technical documents into 3,100+
+    embeddings stored in PostgreSQL with pgvector.
+
+    Uses an LLM-as-a-judge pass to verify that generated explanations are grounded in the retrieved
+    sources, automatically retrying or rejecting low-quality output, backed by pytest tests and
+    GitHub Actions CI/CD.
+  stack: [Python, FastAPI, PostgreSQL, pgvector, Next.js, TypeScript, Ollama, GitHub Actions]
+  repo_url: https://github.com/kenakeny/learngram
+  demo_url: null
+  featured: true
+  category: ai-ml
+  highlight: 3.1k+ Embeddings · LLM-as-a-Judge
+- id: visionai
+  title: VisionAI
+  summary: Multi-task computer vision serving API for animal detection, classification and segmentation with ONNX Runtime and Grad-CAM.
+  description: >-
+    Trained object detection, segmentation and classification models on 30K+ images, with YOLOv8
+    achieving 0.814 mAP@50 and VGG11 reaching 78.38% validation accuracy.
+
+    Built a Dockerized FastAPI inference service using ONNX Runtime for batched inference (up to
+    eight images at once) with rate limiting, optional INT8 quantization, Grad-CAM visual
+    explanations, MLflow experiment tracking, Prometheus monitoring and API regression tests.
+  stack: [Python, PyTorch, YOLO, ONNX Runtime, FastAPI, Docker, MLflow, Prometheus]
+  repo_url: https://github.com/kenakeny/VisionAI
+  demo_url: null
+  featured: true
+  category: ai-ml
+  highlight: 0.814 mAP@50 · ONNX & Grad-CAM
+- id: zero2synced
+  title: Zero2Synced
+  summary: Tell an AI agent what data you want synced, approve its plan, and it configures Fivetran connectors to BigQuery for you.
+  description: >-
+    Built an AI agent using Google ADK, Gemini and Fivetran MCP to configure Fivetran connectors and
+    synchronize data to BigQuery with human approval before execution.
+
+    Developed a FastAPI REST API and React interface to manage connectors and monitor sync status,
+    with isolated per-user tools and encrypted credentials, deployed on Fly.io.
+  stack: [Python, Google ADK, Gemini, MCP, BigQuery, FastAPI, PostgreSQL, React, Docker, Fly.io]
+  repo_url: https://github.com/kenakeny/zero2synced
+  demo_url: https://zero2synced.fly.dev
+  featured: true
+  category: ai-ml
+  highlight: Google ADK & MCP · Live Demo
+- id: cloud-resource-allocation
+  title: Cloud & Fog Resource Allocation
+  summary: Compare NSGA-II, ACO and PSO on cloud and fog workloads to expose trade-offs between delay and energy consumption via a Dockerized API.
+  description: >-
+    Benchmarked three metaheuristics — NSGA-II, Ant Colony Optimization (ACO) and Particle Swarm
+    Optimization (PSO) — for scheduling cloud and fog workloads under resource constraints. Exposed
+    the Pareto trade-offs between execution delay and energy consumption through a Dockerized
+    FastAPI service.
+  stack: [Python, NumPy, FastAPI, Docker, NSGA-II, ACO, PSO]
+  repo_url: https://github.com/kenakeny/Cloud-allocation
+  demo_url: null
+  featured: false
+  category: systems
+  highlight: NSGA-II vs ACO vs PSO · FastAPI
 - id: loan-default-classification
   title: Loan Default Risk Classification
   summary: Leakage-safe default prediction on 148,670 loans, reaching 0.8024 ROC-AUC and 0.6548 AP with CatBoost.
@@ -191,10 +222,9 @@
   title: Lumen
   summary: A 3D twin-stick dungeon crawler with procedurally generated rooms.
   description: >-
-    I built Lumen using Panda3D. As the player moves through the dungeon, new rooms are generated
-    for them to explore. I implemented camera-relative movement and aiming, enemy patrol and chase
-    behavior, hazards and orb collection. I also added a high-score system that persists between
-    runs and wrote unit tests for the camera, scoring and save logic.
+    Built in Panda3D: new rooms generate as you explore, with camera-relative movement and aiming,
+    enemy patrol and chase behavior, hazards, orb collection and persistent high scores, backed by
+    unit tests for camera, scoring and save logic.
   stack: [Python, Panda3D]
   repo_url: https://github.com/kenakeny/Lumen
   demo_url: null
@@ -215,21 +245,6 @@
   featured: false
   category: ai-ml
   highlight: 100k+ NYC Listings
-- id: cloud-resource-allocation
-  title: Cloud and Fog Resource Allocation
-  summary: Using NSGA-II to optimize execution time and energy consumption in cloud and fog environments.
-  description: >-
-    The problem we were trying to solve was how to allocate tasks across cloud and fog nodes while
-    minimizing both execution time and energy consumption. Since improving one objective can come at
-    the cost of the other, we used NSGA-II to find a set of solutions rather than a single
-    allocation. We also built a Tkinter interface to configure nodes, load tasks and visualize the
-    Pareto frontier.
-  stack: [Python, Tkinter, Matplotlib, NSGA-II]
-  repo_url: https://github.com/kenakeny/Cloud-Resources-Allocation-Using-NSGAII
-  demo_url: null
-  featured: false
-  category: systems
-  highlight: Multi-Objective NSGA-II
 - id: smart-parking-system
   title: Smart Parking System
   summary: An Arduino C++ automated car parking system with RFID, Bluetooth control, IR slot monitoring and servo gate.

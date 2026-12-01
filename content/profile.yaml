@@ -1,10 +1,10 @@
 name: Youssef Kenawy
-title: Computer Science Student | Software Engineering & AI
-tagline: I enjoy building software, working with AI, and making games.
+title: Software Engineer | AI & Backend
+tagline: Building AI/ML systems, backend services, and the occasional game.
 about: |
-  Hi! I'm a final-year Computer Science student specializing in AI at the British University in Egypt. I'm mainly interested in software engineering, backend development and AI/ML.
-  I've worked on backend systems, ML pipelines, RAG applications and AI agents through my internships and personal projects. Python is my main language, but I also enjoy game development and working with other technologies depending on the project.
-  I like figuring out how a system should work, building it, testing it and improving it when something breaks. This website is a collection of some of the things I've worked on so far.
+  Hey, I'm Youssef — a final-year Computer Science student specializing in AI at the British University in Egypt / London South Bank University (3.89/4.0 GPA, 9th in cohort).
+  I work across AI/ML, backend & systems, and game dev. Through internships at Sarmad, Andalusia Health, CIB, and ICTHub — plus personal projects — I've built ETF prediction pipelines, multimodal ONNX serving apps, RAG learning feeds, agentic data tools, autonomous ROS 2 robot fleets, and production Discord RPGs.
+  Lately I'm focused on VulReason, my graduation research combining LLMs and Graph Neural Networks for software vulnerability detection, explanation, and automated repair.
 location: Cairo, Egypt
 email: youssefkenawy05@gmail.com
 links:
