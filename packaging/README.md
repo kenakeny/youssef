@@ -3,10 +3,10 @@
 `dist/YoussefPortfolio.exe` is the whole site in one file (~18 MB): the FastAPI backend, the built
 frontend, the content YAML and the sounds. No Python or Node needed to run it.
 
-**Build** (from the repo root; needs npm and the backend venv):
+**Build** (from the repo root; needs npm and the project venv):
 ```powershell
-backend\.venv\Scripts\python -m pip install pyinstaller
-backend\.venv\Scripts\python packaging\build.py
+.venv\Scripts\python -m pip install pyinstaller
+.venv\Scripts\python packaging\build.py
 ```
 Rebuild after editing `content/*.yaml`: the YAML is baked into the exe.
 

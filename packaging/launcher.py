@@ -39,7 +39,7 @@ def main() -> None:
 
     import uvicorn
 
-    from app.main import create_app
+    from src import create_app
 
     port = free_port()
     url = f"http://127.0.0.1:{port}/"

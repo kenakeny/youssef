@@ -6,15 +6,17 @@ A personal portfolio you walk through: a top-down pixel-art town where every bui
 ## Run (dev)
 ```powershell
 # backend (FastAPI on :8000)
-cd backend; .venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
+.venv\Scripts\python -m uvicorn src:app --reload --port 8000
+# or: fastapi dev
 # frontend (Vite on :5173, proxies /api to :8000)
 cd frontend; npm run dev
 ```
-Open http://localhost:5173. First-time setup: `py -3 -m venv backend\.venv`,
-`backend\.venv\Scripts\python -m pip install -r backend\requirements.txt`, `cd frontend; npm install`.
+Open http://localhost:5173. First-time setup: `py -3 -m venv .venv`,
+`.venv\Scripts\python -m pip install -r requirements.txt`, `cd frontend; npm install`.
 
-## Run (single server)
-`cd frontend; npm run build`, then start the backend: it serves `frontend/dist` at `/`.
+## Run (single server) / Deploy (FastAPI Cloud)
+`cd frontend; npm run build`, then start the backend (`fastapi run` or `uvicorn src:app`): it serves `frontend/dist` at `/`.
+For FastAPI Cloud: run `npm --prefix frontend run build` first, set `GITHUB_TOKEN` as a secret, and run `fastapi deploy` from the repo root (`pyproject.toml` sets `entrypoint = "src:app"` and `.fastapicloudignore` includes `frontend/dist/`).
 
 ## Controls
 | | Keyboard | PS controller | Mouse |
@@ -35,14 +37,16 @@ Everything personal lives in `content/*.yaml` (profile, experience, projects, sk
 no restart. `content/_research.md` records where each fact came from.
 
 ## Structure
+- `src/` — FastAPI app (`src/__init__.py`, `config.py`, `dependencies.py`, `schemas/`, and one folder per API feature: `experience/`, `github/`, `health/`, `profile/`, `projects/`, `skills/`)
+- `tests/` — backend pytest suite
+- `content/` — YAML portfolio content (`profile.yaml`, `experience.yaml`, `projects.yaml`, `skills.yaml`, `site.yaml`)
 - `docs/` — spec and module contracts (the source of truth between modules)
-- `backend/app/modules/<name>/` — one folder per API feature; add a folder to add a feature
 - `frontend/src/input/` — one input layer for gamepad, keyboard, mouse
 - `frontend/src/world/` — the procedurally drawn pixel town (`/world-demo.html` shows it alone)
 - `frontend/src/ui/` — HUD, pause menu, panels, spatial focus navigation
 
 ## Windows .exe
-`backend\.venv\Scripts\python packaging\build.py` -> `dist/YoussefPortfolio.exe`, one file to send to anyone. See `packaging/README.md`.
+`.venv\Scripts\python packaging\build.py` -> `dist/YoussefPortfolio.exe`, one file to send to anyone. See `packaging/README.md`.
 
 ## Tests
-`cd backend; .venv\Scripts\python -m pytest -q` · `cd frontend; npm test`
+`.venv\Scripts\python -m pytest -q` · `cd frontend; npm test`
