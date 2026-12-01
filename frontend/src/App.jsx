@@ -95,7 +95,7 @@ export default function App() {
     if (hash !== window.location.hash) {
       window.history.replaceState(null, '', hash || window.location.pathname + window.location.search)
     }
-    document.title = openSection ? `${SECTION_LABELS[openSection]} · Portfolio` : 'Youssef Kenawy'
+    document.title = openSection ? `${SECTION_LABELS[openSection]} · Portfolio` : 'Youssef Abdelazim'
   }, [openSection, panelParams])
 
   useEffect(() => {

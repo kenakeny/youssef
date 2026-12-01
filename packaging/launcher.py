@@ -50,7 +50,7 @@ def main() -> None:
             time.sleep(0.05)
         webbrowser.open(url)
 
-    print("Youssef Kenawy - portfolio town")
+    print("Youssef Abdelazim - portfolio town")
     print(f"Running at {url}  (it should open in your browser)")
     print("Close this window to stop.")
     if not os.environ.get("PORTFOLIO_NO_BROWSER"):  # set by smoke tests

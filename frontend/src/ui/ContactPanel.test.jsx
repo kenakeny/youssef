@@ -5,7 +5,7 @@ import ContactPanel from './ContactPanel.jsx'
 import { jsonResponse, renderWithInput } from './testutil.jsx'
 
 const PROFILE = {
-  name: 'Youssef Kenawy',
+  name: 'Youssef Abdelazim',
   email: 'me@example.com',
   links: [
     { label: 'GitHub', url: 'https://github.com/kenakeny', icon: 'github' },
