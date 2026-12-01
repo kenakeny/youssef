@@ -177,19 +177,22 @@
   category: ai-ml
   highlight: 115.7k PLN RMSE · 10.9% MAPE
 - id: fraud-detection-tabm
-  title: Credit Card Fraud Detection
-  summary: A TabM experiment that detected 55 out of 71 fraud cases with 9 false positives.
+  title: Credit Card Fraud Detection (TabM vs. KANs)
+  summary: Compared TabM, FastKAN, FourierKAN, ChebyKAN and ResidualMLP on severely imbalanced credit card fraud (~0.17% positives), reaching 0.812 test PR-AUC.
   description: >-
-    I worked on credit card fraud detection using a heavily imbalanced dataset where only around
-    0.17% of transactions were fraudulent. I experimented with different sampling strategies and
-    loss functions for TabM, and selected the classification thresholds using the validation set.
-    Weighted sampling with binary cross-entropy achieved a PR-AUC of 0.8232 on the test set.
-  stack: [Python, Jupyter, PyTorch, TabM, pandas, scikit-learn]
+    Benchmarked five neural architectures — TabM / TabM-mini, FastKAN, FourierKAN, ChebyKAN and
+    ResidualMLP — on a heavily imbalanced credit card fraud dataset (~0.17% fraudulent
+    transactions), with TensorBoard experiment tracking and validation-selected decision thresholds.
+
+    Tested sampling strategies (weighted sampling and undersampling) and loss functions across
+    models. TabM-mini led the held-out test set at 0.812 PR-AUC (catching 56 of 71 frauds), ahead of
+    ResidualMLP (0.806), FastKAN (0.792), ChebyKAN (0.785) and FourierKAN (0.769).
+  stack: [Python, Jupyter, PyTorch, TabM, KAN, TensorBoard, pandas, scikit-learn]
   repo_url: null
   demo_url: null
   featured: false
   category: ai-ml
-  highlight: 0.8232 PR-AUC · 0.17% Positives
+  highlight: 0.812 PR-AUC · TabM vs. KANs
 - id: iot-sensor-forecasting
   title: Water Treatment Sensor Forecasting
   summary: Forecasting water-level sensor readings from the SWaT testbed.
