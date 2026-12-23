@@ -2,9 +2,13 @@ name: Youssef Abdelazim
 title: Software Engineer | AI & Backend
 tagline: I build AI/ML systems, backend services, and the occasional game.
 about: |
-  Hey, I'm Youssef. I'm a final-year Computer Science student specializing in AI at the British University in Egypt / London South Bank University (3.89/4.0 GPA, ranked 9th).
-  I spend most of my time on AI/ML, backend systems, and game dev. Between freelance work, internships at Sarmad, Andalusia Health, CIB, and ICTHub, and side projects, I've built ETF prediction pipelines, ONNX fashion captioning apps, RAG study feeds, AI agents, autonomous ROS 2 robot fleets, 3D Panda3D games, and a Discord RPG running in production.
-  Lately I've been working on VulReason, my graduation research on combining LLMs and graph neural networks for software vulnerability detection, explanation, and automated repair.
+  I'm Youssef, a final-year CS student specializing in AI at BUE and LSBU (3.89 GPA, ranked 9th).
+
+  Most of my work is in AI and backend engineering, although I tend to pick up whatever technology a project needs. I've worked in healthcare marketing, financial ML, and AI evaluation. Sometimes I dabble in game development.
+
+  I'm currently working on my graduation project, VulReason, which studies vulnerability detection methods and whether using smaller AI models can beat huge models.
+
+  I also have a habit of turning small side projects into unnecessarily large ones just for fun!
 location: Cairo, Egypt
 email: youssefkenawy05@gmail.com
 links:

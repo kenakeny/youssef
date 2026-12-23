@@ -1,6 +1,6 @@
 - id: voguecity
   title: "VogueCity (Vice Vogue): Multimodal Fashion Captioning"
-  summary: Upload a clothing item and generate a product description using five ONNX fusion models, visual explanations, and no PyTorch at inference time.
+  summary: I taught GPT-2 to look at images and caption them. Compared five data fusion methods on 43k fashion products and deployed the whole thing on Cloud Run.
   description: >-
     I built multimodal fashion captioning models pairing FashionSigLIP (ViT) with GPT-2 and
     compared them against a ResNet50-LSTM baseline across 43,108 products. I tested early,
@@ -18,7 +18,7 @@
   highlight: 0.674 METEOR · 5 ONNX Models · Live Demo
 - id: bemo
   title: "BEMO: Autonomous Hospital Robot Fleet"
-  summary: Three autonomous hospital delivery robots in ROS 2 and Gazebo with custom planners, RL navigation, C++17 SLAM, and PSO fleet dispatch.
+  summary: BEMO runs errands around hospitals. Sounds like a fever dream? I actually built it and simulated it in Gazebo. It even supports multiple BEMOs.
   description: >-
     Three autonomous hospital delivery robots built in ROS 2 and Gazebo. I wrote custom A* and
     Dijkstra planners, compared classical controllers (Pure Pursuit and PID) against PPO and Double
@@ -35,7 +35,7 @@
   highlight: -61.1% Emergency Time · PSO & RL Fleet
 - id: outperforming
   title: Outperforming
-  summary: Predicts which ETFs will outperform similar funds over the next five trading days, trained on millions of labelled records and served through a web screener.
+  summary: An ETF prediction system I made during my internship at Sarmad. Includes the ML pipeline, historical evaluation, prediction API, and a web screener.
   description: >-
     Built during my internship at Sarmad to predict which ETFs would outperform peers in their
     category over the next five trading days. I processed roughly 4 million rows and engineered 40+
@@ -53,7 +53,7 @@
   highlight: 0.757 ROC-AUC · 4M Rows
 - id: fote
   title: Factions of the Elite
-  summary: A Discord RPG with factions, gacha, party battles, tournaments, and a grid-based exam mini-game. Served 170+ users and ~1k commands a day in production.
+  summary: A Discord RPG that somehow grew into a community of over 170 players. One of my earlier experiences working in a distributed team and maintaining software that people actually use.
   description: >-
     A multiplayer Discord RPG that I co-developed and ran in production on Fly.io, serving 170+
     users and around 1,000+ commands a day. It has factions, gacha with a pity mechanic, party
@@ -70,7 +70,7 @@
   highlight: 170+ Users · 1k+ Cmds/Day
 - id: learngram
   title: LearnGram
-  summary: "Productive doom-scrolling: a feed of analogies, memes, and posts about tech concepts, generated with RAG from real docs."
+  summary: "Imagine finally being able to doomscroll productively! That's LearnGram. A study feed that generates analogies from actual technical documentation."
   description: >-
     I wanted a way to study technical docs without reading a wall of text every time. LearnGram
     ingests 1,000+ technical documents into 3,100+ embeddings in PostgreSQL (pgvector), builds a
@@ -103,7 +103,7 @@
   highlight: 0.814 mAP@50 · ONNX & Grad-CAM
 - id: zero2synced
   title: Zero2Synced
-  summary: Tell an AI agent what data you want synced, approve its plan, and it sets up the Fivetran pipeline to BigQuery for you.
+  summary: Setting up data connectors is tedious, so I made an AI agent do it instead. It handles the setup between Fivetran and BigQuery.
   description: >-
     Built for the Google x Devpost hackathon so you don't have to wrestle with connector configs by
     hand. Using Google ADK, Gemini, and Fivetran MCP, the agent figures out what connectors you
@@ -205,7 +205,7 @@
   highlight: 1-min & 60-min Forecasting
 - id: endless-hour
   title: Endless Hour
-  summary: A 2D action platformer built in Unity with 6 levels and multi-phase bosses.
+  summary: A time-themed 2D action platformer made in Unity, complete with six levels, a custom character controller, and multi-phase boss fights.
   description: >-
     A time-themed 2D action platformer I built with my team in Unity. I handled the player
     controller, checkpoint system, and sword attacks, integrated fixes across levels, and built
@@ -219,7 +219,7 @@
   highlight: 6 Levels · Multi-Phase Bosses
 - id: lumen
   title: Lumen
-  summary: A 3D twin-stick dungeon crawler that generates new rooms as you explore. Grab orbs, dodge hazards, and try to beat your high score.
+  summary: A little 3D dungeon crawler I made using Panda3D. The rooms are generated dynamically, so at least I didn't have to design every dungeon myself.
   description: >-
     Built in Panda3D: new rooms generate as you explore, with camera-relative movement and aiming,
     enemy patrol and chase behavior, hazards, orb collection, and persistent high scores, backed by

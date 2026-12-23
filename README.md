@@ -1,52 +1,79 @@
-# Youssef Abdelazim - portfolio town
+# youssef abdelazim — portfolio
 
-A personal portfolio you walk through: a top-down pixel-art town where every building is a section
-(About, Experience, Projects, Skills, GitHub, Contact). Works with a PlayStation controller, keyboard, or mouse.
+My personal portfolio built with **Vite**, **React 18**, and **FastAPI**. Clean and scannable by default (with a playful spring-physics `KEN` hero), plus an optional playable pixel-art **Town Mode** because I have a habit of turning small side projects into unnecessarily large ones.
 
-## Run (dev)
+## 🛠 set-up
+
+1. Create a Python virtual environment and install backend dependencies:
+   ```powershell
+   py -3 -m venv .venv
+   .venv\Scripts\python -m pip install -e ".[dev]"
+   ```
+2. Install frontend dependencies:
+   ```powershell
+   cd frontend
+   npm install
+   ```
+3. Run both servers in development (Vite proxies `/api` to FastAPI):
+   ```powershell
+   # terminal 1 — FastAPI on :8000
+   .venv\Scripts\python -m uvicorn src:app --reload --port 8000
+
+   # terminal 2 — Vite on :5173
+   cd frontend
+   npm run dev
+   ```
+   Open `http://localhost:5173`.
+
+## 🚀 build & deploy
+
+Build the frontend into `frontend/dist/` and serve everything from FastAPI on a single server:
 ```powershell
-# backend (FastAPI on :8000)
-.venv\Scripts\python -m uvicorn src:app --reload --port 8000
-# or: fastapi dev
-# frontend (Vite on :5173, proxies /api to :8000)
-cd frontend; npm run dev
+npm --prefix frontend run build
+.venv\Scripts\python -m uvicorn src:app --port 8000
 ```
-Open http://localhost:5173. First-time setup: `py -3 -m venv .venv`,
-`.venv\Scripts\python -m pip install -r requirements.txt`, `cd frontend; npm install`.
 
-## Run (single server) / Deploy (FastAPI Cloud)
-`cd frontend; npm run build`, then start the backend (`fastapi run` or `uvicorn src:app`): it serves `frontend/dist` at `/`.
-For FastAPI Cloud: run `npm --prefix frontend run build` first, set `GITHUB_TOKEN` as a secret, and run `fastapi deploy` from the repo root (`pyproject.toml` sets `entrypoint = "src:app"` and `.fastapicloudignore` includes `frontend/dist/`).
+- **FastAPI Cloud:** run `npm --prefix frontend run build`, set `GITHUB_TOKEN` as a secret, and run `fastapi deploy` from the repo root.
+- **Standalone Windows `.exe`:** run `.venv\Scripts\python packaging\build.py` to output `dist/YoussefPortfolio.exe` (see [packaging/README.md](packaging/README.md)).
 
-## Controls
-| | Keyboard | PS controller | Mouse |
+## 🎮 town mode (`#town`)
+
+Click **Town Mode** in the header (or visit `/#town`) to drop into a top-down pixel-art town where every building is a portfolio section — complete with duck dialogue, coffee collectibles, day/night lighting, and surface-matched sound effects from Kenney's CC0 packs (`frontend/public/sfx/`).
+
+| Action | Keyboard | PlayStation Controller | Mouse |
 |---|---|---|---|
-| Walk | WASD / arrows (Shift = run) | Left stick / D-pad (□ or R2 = run) | Click the ground |
-| Enter building / select | Enter, Space, F | ✕ | Click a building / item |
-| Back | Esc | ○ | Close button |
-| Menu / fast travel | M, Tab | Options | ☰ Menu |
-| Switch tabs | Q / E | L1 / R1 | Click a tab |
+| Walk / Run | `WASD` / Arrows (`Shift` to run) | Left stick / D-pad (`□` or `R2`) | Click ground |
+| Enter / Select | `Enter`, `Space`, `F` | `✕` | Click building / item |
+| Back / Close | `Esc` | `○` | Close button |
+| Menu / Fast travel | `M`, `Tab` | `Options` | `☰ Menu` |
+| Switch tabs | `Q` / `E` | `L1` / `R1` | Click a tab |
+| Day / Night | `N` | — | `🌙` / `☀️` button |
 
-## Sound
-Sound effects only (no music): footsteps that match the ground (grass, dirt road, plaza stone), doors, book pages and UI clicks from Kenney's CC0 packs
-([RPG Audio](https://kenney.nl/assets/rpg-audio), [Interface Sounds](https://kenney.nl/assets/interface-sounds), [Impact Sounds](https://kenney.nl/assets/impact-sounds)),
-in `frontend/public/sfx/`. Mute with the 🔊 button or "Sound" in the menu. See `docs/contracts/audio.md`.
+## 📝 editing content
 
-## Editing content
-Everything personal lives in `content/*.yaml` (profile, experience, projects, skills, site). Edit and refresh,
-no restart. `content/_research.md` records where each fact came from.
+Everything personal lives in `content/*.yaml` (`profile.yaml`, `experience.yaml`, `projects.yaml`, `skills.yaml`, `site.yaml`). Edit and refresh — no restart needed.
 
-## Structure
-- `src/`: FastAPI app (`src/__init__.py`, `config.py`, `dependencies.py`, `schemas/`, and one folder per API feature: `experience/`, `github/`, `health/`, `profile/`, `projects/`, `skills/`)
-- `tests/`: backend pytest suite
-- `content/`: YAML portfolio content (`profile.yaml`, `experience.yaml`, `projects.yaml`, `skills.yaml`, `site.yaml`)
-- `docs/`: spec and module contracts (the source of truth between modules)
-- `frontend/src/input/`: one input layer for gamepad, keyboard, mouse
-- `frontend/src/world/`: the procedurally drawn pixel town (`/world-demo.html` shows it alone)
-- `frontend/src/ui/`: HUD, pause menu, panels, spatial focus navigation
+- **GitHub repos:** pulled automatically from `/api/github/repos` and cached in memory for **1 week** (`604800s`, configurable via `GITHUB_CACHE_SECONDS`).
 
-## Windows .exe
-`.venv\Scripts\python packaging\build.py` -> `dist/YoussefPortfolio.exe`, one file to send to anyone. See `packaging/README.md`.
+## 🎨 color codes
 
-## Tests
-`.venv\Scripts\python -m pytest -q` · `cd frontend; npm test`
+| Color | Hex |
+|---|---|
+| Dusk Indigo | `#22243D` |
+| Slate Surface | `#30344E` |
+| Warm Cream | `#F3E7D8` |
+| Soft Slate | `#A7AEC6` |
+| Peach | `#F1AF92` |
+| Sage | `#9DBEAC` |
+| Lavender | `#C2B3E5` |
+| Soft Gold | `#D9C28C` |
+
+## 🧪 tests
+
+```powershell
+# backend
+.venv\Scripts\python -m pytest -q
+
+# frontend
+npm --prefix frontend test
+```

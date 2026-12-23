@@ -20,7 +20,7 @@ Base path `/api`. JSON everywhere. Errors use FastAPI's `{"detail": ...}` shape.
 - Modules never import each other. Shared code lives only in `app/core/`.
 - Settings (`app/core/config.py`, pydantic-settings or plain env parsing), all env-overridable:
   `CONTENT_DIR` (default `<repo>/content`), `DATA_DIR` (default `<repo>/backend/data`),
-  `ENABLED_MODULES` (comma list, default all), `GITHUB_TOKEN` (optional), `GITHUB_CACHE_SECONDS` (600),
+  `ENABLED_MODULES` (comma list, default all), `GITHUB_TOKEN` (optional), `GITHUB_CACHE_SECONDS` (604800, 1 week),
   `ADMIN_TOKEN` (optional), `CONTACT_RATE_LIMIT` (5 per IP per hour), `CORS_ORIGINS` (`http://localhost:5173`),
   `FRONTEND_DIST` (default `<repo>/frontend/dist`).
 - `app/core/content.py`: `load_yaml(content_dir, name) -> dict|list` reading `CONTENT_DIR/<name>.yaml`, cached by file mtime

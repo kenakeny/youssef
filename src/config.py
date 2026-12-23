@@ -1,4 +1,8 @@
-"""Settings loaded from environment variables (and optional .env) with sane defaults."""
+"""App settings loaded from env vars (and an optional local .env file).
+
+Every path defaults relative to the repo root so `uvicorn src:app` works out of
+the box without any environment setup.
+"""
 
 from pathlib import Path
 
@@ -12,19 +16,15 @@ def _split(value: str) -> list[str]:
 
 
 class Settings(BaseSettings):
-    """All fields are overridable via env vars of the same name (upper-case)."""
-
+    # extra="ignore" keeps old/unrelated env vars from breaking startup.
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     content_dir: Path = REPO_ROOT / "content"
-    data_dir: Path = REPO_ROOT / "data"
     frontend_dist: Path = REPO_ROOT / "frontend" / "dist"
-    enabled_modules: str = ""  # comma list; empty = all
+    enabled_modules: str = ""  # comma-separated subset of ROUTERS; empty means mount all
     cors_origins: str = "http://localhost:5173"
-    github_token: str | None = None
-    github_cache_seconds: int = 600
-    admin_token: str | None = None
-    contact_rate_limit: int = 5
+    github_token: str | None = None  # optional PAT to avoid GitHub's 60 req/hr anonymous cap
+    github_cache_seconds: int = 7 * 24 * 60 * 60  # 1 week (604800s)
 
     @property
     def enabled_module_list(self) -> list[str] | None:
