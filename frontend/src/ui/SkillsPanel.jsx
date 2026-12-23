@@ -31,7 +31,9 @@ export default function SkillsPanel({ onClose }) {
           {data.learning.map((g) => (
             <section key={g.area} className="skill-group">
               <h3 className="sub">{g.area}</h3>
-              <Chips items={g.topics} />
+              <ul className="highlights">
+                {g.topics.map((t, i) => <li key={i}>{t}</li>)}
+              </ul>
             </section>
           ))}
         </div>

@@ -30,7 +30,7 @@ export default function PauseMenu({ onResume, onTravel }) {
         <div className="panel-body" data-panel-body data-scroll>
           {view === 'list' ? (
             <ul className="menu-list">
-              <li><button type="button" className="menu-item" data-focusable data-autofocus onClick={onResume}>Resume</button></li>
+              <li><button type="button" className="menu-item" data-focusable data-autofocus onClick={onResume}>Continue</button></li>
               <li className="menu-heading" aria-hidden="true">Fast travel</li>
               {SECTION_IDS.map((id) => (
                 <li key={id}>

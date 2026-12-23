@@ -1,0 +1,31 @@
+export const PALETTE = {
+  id: 'dusk-indigo',
+  name: 'Dusk Indigo & Peach',
+  bg: '#22243D',
+  surface: '#30344E',
+  text: '#F3E7D8',
+  muted: '#A7AEC6',
+  a1: '#F1AF92',
+  a2: '#9DBEAC',
+  a3: '#C2B3E5',
+  a4: '#D9C28C',
+  border: 'rgba(243, 231, 216, 0.13)',
+  navBg: 'rgba(34, 36, 61, 0.86)',
+  shadow: 'rgba(10, 11, 24, 0.45)',
+  btnFg: '#22243D',
+}
+
+export const PALETTE_STYLE_VARS = {
+  '--pf-bg': PALETTE.bg,
+  '--pf-surface': PALETTE.surface,
+  '--pf-text': PALETTE.text,
+  '--pf-muted': PALETTE.muted,
+  '--pf-a1': PALETTE.a1,
+  '--pf-a2': PALETTE.a2,
+  '--pf-a3': PALETTE.a3,
+  '--pf-a4': PALETTE.a4,
+  '--pf-border': PALETTE.border,
+  '--pf-nav-bg': PALETTE.navBg,
+  '--pf-shadow': PALETTE.shadow,
+  '--pf-btn-fg': PALETTE.btnFg,
+}

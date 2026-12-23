@@ -1,5 +1,5 @@
 // Contract: docs/contracts/ui.md
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { getProjects } from '../api/client.js'
 import { Chips, LinkButton } from './bits.jsx'
 import Panel from './Panel.jsx'
@@ -23,11 +23,15 @@ function filterProjects(projects, tab) {
   return projects.filter((p) => p.category === tab)
 }
 
-export default function ProjectsPanel({ onClose, params }) {
+export default function ProjectsPanel({ onClose, params, onDetailChange }) {
   const { status, data, error, retry } = useApi(getProjects)
   const [tab, setTab] = useState('featured')
   const [detailId, setDetailId] = useState(params?.projectId ?? null)
   const [lastId, setLastId] = useState(null) // card to refocus when returning to the grid
+  useEffect(() => {
+    onDetailChange?.(Boolean(detailId))
+    return () => onDetailChange?.(false)
+  }, [detailId, onDetailChange])
   const closeDetail = () => { setLastId(detailId); setDetailId(null) }
   const open = (id) => setDetailId(id)
   const project = status === 'ok' && detailId ? data.find((p) => p.id === detailId) : null

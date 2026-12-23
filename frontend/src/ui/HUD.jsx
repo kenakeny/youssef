@@ -25,7 +25,9 @@ function useGamepadToast() {
   return show
 }
 
-export default function HUD({ mode = 'world', hasTabs = false, onMenuClick }) {
+export default function HUD({
+  mode = 'world', hasTabs = false, achievement = null, coffee = null, night = false, onToggleNight, onMenuClick, onExitTown,
+}) {
   const device = useActiveDevice()
   const toast = useGamepadToast()
   const sfx = useSfx()
@@ -52,13 +54,31 @@ export default function HUD({ mode = 'world', hasTabs = false, onMenuClick }) {
           <span className="hud-sub">{profile.title}</span>
         </div>
       )}
-      <button type="button" className="hud-sound" aria-pressed={!muted} title={muted ? 'Sound off' : 'Sound on'}
-        aria-label={muted ? 'Turn sound on' : 'Turn sound off'} onMouseDown={(e) => e.preventDefault()} onClick={() => sfx.toggleMute()}>
-        {muted ? '🔇' : '🔊'}
-      </button>
-      <button type="button" className="hud-menu" onMouseDown={(e) => e.preventDefault()} onClick={onMenuClick}>
-        ☰ Menu
-      </button>
+      <div className="hud-controls">
+        {onExitTown && (
+          <button type="button" className="hud-exit" onMouseDown={(e) => e.preventDefault()} onClick={onExitTown}>
+            ← Portfolio
+          </button>
+        )}
+        {onToggleNight && (
+          <button type="button" className="hud-night" aria-pressed={night} title={night ? 'Switch to day (N)' : 'Switch to night (N)'}
+            aria-label={night ? 'Switch to day' : 'Switch to night'} onMouseDown={(e) => e.preventDefault()} onClick={onToggleNight}>
+            {night ? '☀️' : '🌙'}
+          </button>
+        )}
+        <button type="button" className="hud-sound" aria-pressed={!muted} title={muted ? 'Sound off' : 'Sound on'}
+          aria-label={muted ? 'Turn sound on' : 'Turn sound off'} onMouseDown={(e) => e.preventDefault()} onClick={() => sfx.toggleMute()}>
+          {muted ? '🔇' : '🔊'}
+        </button>
+        <button type="button" className="hud-menu" onMouseDown={(e) => e.preventDefault()} onClick={onMenuClick}>
+          ☰ Menu
+        </button>
+      </div>
+      {coffee && coffee.count > 0 && (
+        <div className="hud-coffee" aria-label={`Coffee cups collected: ${coffee.count} of ${coffee.total}`}>
+          ☕ {coffee.count}/{coffee.total}
+        </div>
+      )}
       <ul className="hud-hints" aria-label="Controls">
         {hints.map(([k, text]) => (
           <li key={text}><span className="keycap">{k}</span> {text}</li>
@@ -66,6 +86,18 @@ export default function HUD({ mode = 'world', hasTabs = false, onMenuClick }) {
         {mode === 'world' && device === 'mouse' && <li>Click to walk</li>}
       </ul>
       <div className="hud-toast" aria-live="polite">{toast && <span>🎮 Controller connected</span>}</div>
+      <div className="hud-achievement" aria-live="polite">
+        {achievement && (
+          <div className="achievement-card" role="status">
+            <span className="achievement-icon" aria-hidden="true">🏆</span>
+            <div className="achievement-copy">
+              <span className="achievement-kicker">Achievement Unlocked</span>
+              <span className="achievement-title">{achievement.title}</span>
+              {achievement.description && <span className="achievement-desc">{achievement.description}</span>}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

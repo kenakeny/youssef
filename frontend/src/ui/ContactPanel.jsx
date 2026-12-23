@@ -19,6 +19,14 @@ export function githubHandle(url) {
   } catch { return '' }
 }
 
+/** "https://www.linkedin.com/in/youssef-abdelazim-70a251296/" -> "in/youssef-abdelazim-70a251296" */
+function linkedinHandle(url) {
+  try {
+    const parts = new URL(url).pathname.split('/').filter(Boolean)
+    return parts.length >= 2 ? `${parts[0]}/${parts[1]}` : parts[0] || ''
+  } catch { return '' }
+}
+
 function emailOf(data) {
   if (data.email) return data.email
   const m = (data.links ?? []).find(isMail)
@@ -92,7 +100,7 @@ function ContactCard({ data }) {
       )}
       {linkedin && (
         <Row icon="in" label="LinkedIn" actions={<LinkButton className="btn btn-small" href={linkedin.url}>Open profile</LinkButton>}>
-          <p className="card-value">{linkedin.label}</p>
+          <p className="card-value">{linkedinHandle(linkedin.url) || linkedin.label}</p>
         </Row>
       )}
       {others.map((l) => (
