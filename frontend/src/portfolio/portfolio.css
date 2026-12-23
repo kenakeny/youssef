@@ -742,7 +742,6 @@
 
 .pf-modal-media {
   width: 100%;
-  max-height: 300px;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--pf-border);
@@ -750,6 +749,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.pf-modal-media .pf-media-img {
+  width: 100%;
+  height: auto;
+  max-height: 440px;
+  object-fit: contain;
 }
 
 .pf-spot-svg {
@@ -882,28 +888,45 @@
 
 /* ---- filter & project grid ---- */
 .pf-filters {
-  display: flex;
+  position: relative;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
   margin-bottom: 22px;
 }
 
+.pf-filter-slider {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: 10px;
+  background: var(--pf-a1);
+  transition: transform 280ms cubic-bezier(0.34, 1.38, 0.64, 1), width 280ms cubic-bezier(0.34, 1.38, 0.64, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+
 .pf-filter-btn {
+  position: relative;
+  z-index: 1;
   padding: 6px 13px;
   border-radius: 10px;
-  border: 1px solid var(--pf-border);
+  border: none;
   background: transparent;
   color: var(--pf-muted);
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 12px;
   cursor: pointer;
-  transition: all 150ms ease;
+  transition: color 180ms ease;
 }
 
 .pf-filter-btn.is-active {
-  background: var(--pf-a1);
   color: var(--pf-btn-fg);
-  border-color: var(--pf-a1);
   font-weight: 600;
 }
 
@@ -914,17 +937,33 @@
 }
 
 .pf-proj-card {
+  position: relative;
+  overflow: hidden;
   padding: 22px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   text-align: left;
   cursor: pointer;
-  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.pf-proj-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(241, 175, 146, 0.16), transparent 70%);
+  opacity: 0;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+
+.pf-proj-card:hover::before {
+  opacity: 1;
 }
 
 .pf-proj-card:hover {
-  transform: translateY(-4px);
   border-color: var(--pf-a1);
   box-shadow: 0 18px 34px -18px var(--pf-shadow);
 }
@@ -1134,7 +1173,7 @@
 }
 
 .pf-modal {
-  width: min(640px, 100%);
+  width: min(740px, 100%);
   max-height: calc(100dvh - 40px);
   overflow: auto;
   padding: 28px;
@@ -1234,6 +1273,123 @@
 .pf-shortcut-list li:last-child {
   border-bottom: none;
   padding-bottom: 0;
+}
+
+.pf-modal-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---- motion system (01-06) ---- */
+.pf-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(5px);
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+              filter 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pf-reveal.is-in {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.pf-magnetic {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 160ms ease,
+              background-color 160ms ease,
+              color 160ms ease;
+}
+
+.pf-magnetic:active {
+  transform: scale(0.96) !important;
+}
+
+@keyframes pfFadeSlide {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pf-fade-slide {
+  animation: pfFadeSlide 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pfSlideRight {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pfSlideLeft {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.pf-slide-right {
+  animation: pfSlideRight 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pf-slide-left {
+  animation: pfSlideLeft 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pfCopyPop {
+  0% { transform: scale(0.65); opacity: 0; }
+  70% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.pf-copy-pop {
+  display: inline-block;
+  color: var(--pf-a2);
+  animation: pfCopyPop 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* 06. Town Mode iris portal transition */
+.pf-portal-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: radial-gradient(circle at 88% 8%, #30344E 0%, #22243D 55%, #17192c 100%);
+}
+
+@keyframes pfPortalCover {
+  from { clip-path: circle(0% at 90% 4%); }
+  to { clip-path: circle(150% at 90% 4%); }
+}
+
+@keyframes pfPortalReveal {
+  from { clip-path: circle(150% at 90% 4%); opacity: 1; }
+  to { clip-path: circle(0% at 90% 4%); opacity: 0.9; }
+}
+
+.pf-portal-veil.is-covering {
+  animation: pfPortalCover 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pf-portal-veil.is-revealing {
+  animation: pfPortalReveal 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .pf-fade-slide,
+  .pf-slide-right,
+  .pf-slide-left,
+  .pf-copy-pop,
+  .pf-portal-veil {
+    animation: none !important;
+  }
+  .pf-proj-card::before {
+    display: none;
+  }
 }
 
 .pf-status {
