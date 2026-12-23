@@ -1,4 +1,4 @@
-// Shared section ids (docs/SPEC.md). World buildings and UI panels both key off these.
+// Shared section ids: both the town buildings and the UI panels key off these.
 export const SECTIONS = Object.freeze({
   ABOUT: 'about',
   EXPERIENCE: 'experience',

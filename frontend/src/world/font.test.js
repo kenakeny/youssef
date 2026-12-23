@@ -49,6 +49,14 @@ describe('bitmap font', () => {
     expect(() => drawText(ctx, '☃', 0, 0, '#fff')).not.toThrow()
     expect(ctx.rects.length).toBeGreaterThan(0)
   })
+
+  it('supports $ for currency text without falling back to the unknown box', () => {
+    const dollar = stubCtx()
+    const unknown = stubCtx()
+    drawText(dollar, '$', 0, 0, '#fff')
+    drawText(unknown, '☃', 0, 0, '#fff')
+    expect(dollar.rects).not.toEqual(unknown.rects)
+  })
 })
 
 describe('bubble layout', () => {
@@ -75,7 +83,7 @@ describe('palette', () => {
   })
 
   it('is the only place colours are written (no hex literals in drawing code)', () => {
-    const files = ['tiles', 'sprites', 'bubble', 'index', 'util', 'camera', 'loop', 'physics']
+    const files = ['tiles', 'sprites', 'bubble', 'index', 'util', 'camera', 'loop', 'physics', 'duck', 'collectibles']
     for (const f of files) {
       const src = readFileSync(resolve(process.cwd(), 'src/world', `${f}.js`), 'utf8') // vitest runs from frontend/
       expect(src, `${f}.js`).not.toMatch(/#[0-9a-fA-F]{6}\b/)

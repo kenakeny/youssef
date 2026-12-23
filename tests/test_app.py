@@ -14,9 +14,9 @@ def test_enabled_modules_subset(make_app):
     assert client.get("/api/health").json()["modules"] == ["health", "projects"]
 
 
-def test_unknown_module_raises(tmp_path):
+def test_unknown_module_raises():
     with pytest.raises(ValueError, match="nope"):
-        create_app(Settings(data_dir=tmp_path, enabled_modules="health,nope"))
+        create_app(Settings(enabled_modules="health,nope"))
 
 
 def test_cors_allows_configured_origin(client):

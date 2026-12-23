@@ -301,12 +301,15 @@ export function makeLampSprite() {
 }
 
 /** Warm light pool drawn every frame over the world; flickers slowly. */
-export function drawLampGlow(ctx, sx, sy, t, seed) {
+export function drawLampGlow(ctx, sx, sy, t, seed, night = false) {
   const f = 0.5 + 0.5 * Math.sin(t * 5 + seed * 1.7) * Math.sin(t * 2.3 + seed)
-  ctx.globalAlpha = 0.1 + f * 0.05
-  ellipse(ctx, P.glow, sx, sy + 2, 15, 11)
-  ctx.globalAlpha = 0.13 + f * 0.06
-  ellipse(ctx, P.glow, sx, sy + 2, 9, 7)
+  const boost = night ? 2.2 : 1
+  const rx = night ? 26 : 15
+  const ry = night ? 20 : 11
+  ctx.globalAlpha = Math.min(0.42, (0.1 + f * 0.05) * boost)
+  ellipse(ctx, P.glow, sx, sy + 2, rx, ry)
+  ctx.globalAlpha = Math.min(0.55, (0.13 + f * 0.06) * boost)
+  ellipse(ctx, P.glow, sx, sy + 2, Math.round(rx * 0.6), Math.round(ry * 0.6))
   ctx.globalAlpha = 0.5 + f * 0.3
   rect(ctx, P.glow, sx - 2, sy - 2, 5, 5)
   ctx.globalAlpha = 1

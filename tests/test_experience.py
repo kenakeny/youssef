@@ -65,7 +65,7 @@ education:
 
 def test_real_content_loads(tmp_path):
     client = TestClient(create_app(Settings(
-        content_dir=REAL_CONTENT, data_dir=tmp_path / "data",
+        content_dir=REAL_CONTENT,
         frontend_dist=tmp_path / "no-dist", enabled_modules="experience",
     )))
     body = client.get("/api/experience").json()

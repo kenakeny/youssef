@@ -73,11 +73,9 @@ def make_app(tmp_path: Path, content_dir: Path):
     def factory(**overrides) -> TestClient:
         values = dict(
             content_dir=content_dir,
-            data_dir=tmp_path / "data",
             frontend_dist=tmp_path / "no-dist",
             enabled_modules="",
             github_token=None,
-            admin_token=None,
         )
         values.update(overrides)
         return TestClient(create_app(Settings(**values)))

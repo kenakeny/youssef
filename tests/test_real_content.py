@@ -6,7 +6,7 @@ from src.config import REPO_ROOT, Settings
 
 def test_real_content_loads(tmp_path):
     assert (REPO_ROOT / "content" / "projects.yaml").is_file()  # REPO_ROOT resolves correctly
-    settings = Settings(data_dir=tmp_path, frontend_dist=tmp_path / "none")
+    settings = Settings(frontend_dist=tmp_path / "none")
     client = TestClient(create_app(settings))
     projects = client.get("/api/projects").json()
     assert projects and projects[0]["featured"] is True

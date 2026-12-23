@@ -23,7 +23,7 @@ def run(cmd: list[str], cwd: Path) -> None:
 def main() -> None:
     run(["npm", "run", "build"], ROOT / "frontend")
 
-    # Stage only what the app reads: the YAML files (not _research.md or _sources/).
+    # Stage only the YAML files the app actually reads (skip any private _sources/).
     shutil.rmtree(STAGE, ignore_errors=True)
     (STAGE / "content").mkdir(parents=True)
     for f in (ROOT / "content").glob("*.yaml"):

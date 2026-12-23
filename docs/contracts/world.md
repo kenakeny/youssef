@@ -26,15 +26,24 @@ Solid tiles: buildings (except door), trees, water, fences.
   -> walk to its door, then enter. Cursor turns to a pointer over buildings.
 - When the player stands on or faces a door within 1 tile, show a prompt bubble above it:
   `"<glyph(confirm, activeDevice)> Enter <label>"`. `confirm` then calls `onEnter(section)`.
+- Standing near the pond shore shows `"<glyph(confirm, activeDevice)> Talk to duck"` above the pond duck;
+  `confirm` (or clicking the duck/pond) cycles witty dialogue lines and unlocks an achievement on the 10th talk.
+- Seven pixel coffee cups are scattered on walkable tiles around town; walking over them collects them and unlocks an achievement at 7/7.
+- Day/night mode (`world.setNight(bool)`) adds a twilight veil, brighter lamp pools, and drifting fireflies.
 
 ## API (`world/index.js`)
 ```js
 const world = createWorld(canvas, input, {
   onEnter: (sectionId) => {},     // player entered a building
   onReady: () => {},
+  onStep: ({ surface, pace }) => {},
+  onDuckTalk: ({ text, count, achievement }) => {},
+  onCollect: ({ item, count, total, achievement }) => {},
+  onAchievement: ({ id, title, description }) => {},
 })
 world.pause(); world.resume()     // App pauses while an overlay/menu is open
 world.teleportTo(sectionId)       // fast travel: put the player outside that building's door
+world.setNight(bool); world.isNight() // toggle twilight lighting + fireflies
 world.destroy()                   // removes listeners, stops loop
 ```
 - The world owns no DOM except the canvas and must not import from `ui/`.

@@ -1,8 +1,13 @@
 // Contract: docs/contracts/world.md
-// createWorld(canvas, input, { onEnter, onReady, onStep({ surface, pace }) }) -> { pause, resume, teleportTo, destroy }
+// createWorld(canvas, input, { onEnter, onReady, onStep, onDuckTalk, onAchievement, onCollect })
+//   -> { pause, resume, teleportTo, setNight, isNight, destroy }
 import { glyph } from '../input/glyphs.js'
-import { drawBubble } from './bubble.js'
+import { drawBubble, wrapText } from './bubble.js'
 import { updateCamera, snapCamera } from './camera.js'
+import { createCollectibles, drawCoffeeCup, drawFireflies } from './collectibles.js'
+import {
+  createDuckDialogue, isNearPond, isDuckHit, pondShoreTile, DUCK_SPEECH_DURATION,
+} from './duck.js'
 import { createLoop } from './loop.js'
 import { MAP, TILE } from './map.js'
 import { PALETTE as P } from './palette.js'
@@ -14,7 +19,7 @@ import {
   makePlayerSheet, drawPlayer, createSmoke, drawLampGlow, TREE, LAMP, SIGN, MAILBOX, WALK_FRAME_T,
 } from './sprites.js'
 import { surfaceUnder } from './surface.js'
-import { prerenderGround, drawWaterShimmer, drawDuck } from './tiles.js'
+import { prerenderGround, drawWaterShimmer, drawDuck, duckPosition } from './tiles.js'
 import { makeCanvas, hash } from './util.js'
 
 const VIEW = { w: 320, h: 180 }
@@ -23,7 +28,7 @@ const WALK_SPEED = 70 // px/s at full stick deflection
 const RUN_MULT = 1.6
 const HINT_RANGE = 56 // px: how close to the start signpost the controls bubble appears
 
-export function createWorld(canvas, input, { onEnter, onReady, onStep } = {}) {
+export function createWorld(canvas, input, { onEnter, onReady, onStep, onDuckTalk, onAchievement, onCollect } = {}) {
   let lastStride = -1 // which leg-swap the last footstep sound belonged to (-1 = standing)
   let lastStepAt = -1
   const ctx = canvas.getContext('2d')
@@ -89,13 +94,33 @@ export function createWorld(canvas, input, { onEnter, onReady, onStep } = {}) {
   const player = { x: spawn.x, y: spawn.y, facing: 'down', moving: false, animT: 0 }
   const cam = { x: 0, y: 0 }
   const smoke = createSmoke()
-  let nav = null // { pts: [{x,y}], i, enter: sectionId | null }
+  const duckTalk = createDuckDialogue()
+  const collectibles = createCollectibles()
+  let night = false
+  let greetingUntil = 4.5
+  let duckSpeech = null // { lines: [{ text }], until }
+  let nav = null // { pts: [{x,y}], i, enter: sectionId | null, talkDuck?: boolean }
   let door = findDoorNear(player, player.facing, MAP.buildings)
+  let nearPond = isNearPond(player, MAP)
   const camTarget = () => ({ x: player.x, y: player.y - 8 })
   snapCamera(cam, camTarget(), VIEW, MAP_PX)
 
   function fireEnter(section) {
+    greetingUntil = 0
     try { onEnter?.(section) } catch (err) { console.error(err) }
+  }
+
+  function talkToDuck() {
+    greetingUntil = 0
+    const res = duckTalk.next()
+    duckSpeech = {
+      lines: wrapText(res.text, 175).map((text) => ({ text })),
+      until: t + DUCK_SPEECH_DURATION,
+    }
+    try { onDuckTalk?.(res) } catch (err) { console.error(err) }
+    if (res.achievement) {
+      try { onAchievement?.(res.achievement) } catch (err) { console.error(err) }
+    }
   }
 
   // ---- simulation ------------------------------------------------------------------------
@@ -159,16 +184,31 @@ export function createWorld(canvas, input, { onEnter, onReady, onStep } = {}) {
       nav.i++
       if (nav.i >= nav.pts.length) {
         const enter = nav.enter
+        const talkDuck = nav.talkDuck
         nav = null
         player.moving = false
         if (enter) {
           player.facing = 'up'
           fireEnter(enter)
+        } else if (talkDuck) {
+          talkToDuck()
         }
       }
     }
 
     door = findDoorNear(player, player.facing, MAP.buildings)
+    nearPond = isNearPond(player, MAP)
+    if (duckSpeech && (t >= duckSpeech.until || !isNearPond(player, MAP, 80))) duckSpeech = null
+    if (greetingUntil > 0 && (t >= greetingUntil || Math.hypot(player.x - spawn.x, player.y - spawn.y) > 48)) {
+      greetingUntil = 0
+    }
+    const picked = collectibles.check(player)
+    if (picked) {
+      try { onCollect?.(picked) } catch (err) { console.error(err) }
+      if (picked.achievement) {
+        try { onAchievement?.(picked.achievement) } catch (err) { console.error(err) }
+      }
+    }
     smoke.update(dt)
     updateCamera(cam, camTarget(), dt, VIEW, MAP_PX)
   }
@@ -183,6 +223,15 @@ export function createWorld(canvas, input, { onEnter, onReady, onStep } = {}) {
     drawWaterShimmer(g, MAP, cx, cy, t, VIEW.w, VIEW.h)
     drawDuck(g, MAP.pond, cx, cy, t)
 
+    for (let i = 0; i < collectibles.items.length; i++) {
+      const c = collectibles.items[i]
+      if (c.collected) continue
+      const sx = c.x - cx
+      const sy = c.y - cy
+      if (sx < -12 || sx > VIEW.w + 12 || sy < -12 || sy > VIEW.h + 12) continue
+      drawCoffeeCup(g, sx, sy, t, i * 1.3)
+    }
+
     // props and the player, sorted by their base line
     let playerDrawn = false
     for (const p of props) {
@@ -196,20 +245,39 @@ export function createWorld(canvas, input, { onEnter, onReady, onStep } = {}) {
       g.drawImage(p.img, sx, sy)
     }
     if (!playerDrawn) drawPlayer(g, sheet, player, cx, cy, t)
+    if (chimney) smoke.draw(g, chimney.x - cx, chimney.y - cy)
+
+    if (night) {
+      g.globalAlpha = 0.4
+      g.fillStyle = P.night
+      g.fillRect(0, 0, VIEW.w, VIEW.h)
+      g.globalAlpha = 1
+      drawFireflies(g, MAP, cx, cy, t, VIEW)
+    }
 
     for (const l of lamps) {
       const sx = l.x - cx
       const sy = l.y - cy
-      if (sx < -20 || sx > VIEW.w + 20 || sy < -20 || sy > VIEW.h + 20) continue
-      drawLampGlow(g, sx, sy, t, l.seed)
+      if (sx < -30 || sx > VIEW.w + 30 || sy < -30 || sy > VIEW.h + 30) continue
+      drawLampGlow(g, sx, sy, t, l.seed, night)
     }
-    if (chimney) smoke.draw(g, chimney.x - cx, chimney.y - cy)
 
     const dev = input.activeDevice
     if (door) {
       const bx = door.door.x * TILE + TILE / 2 - cx
       const by = door.door.y * TILE - 2 - cy
       drawBubble(g, bx, by, [{ key: glyph('confirm', dev), text: `Enter ${door.label}` }], t, VIEW)
+    } else if (duckSpeech && t < duckSpeech.until) {
+      const dp = duckPosition(MAP.pond, t)
+      drawBubble(g, dp.x - cx, dp.y - 6 - cy, duckSpeech.lines, t, VIEW)
+    } else if (nearPond) {
+      const dp = duckPosition(MAP.pond, t)
+      drawBubble(g, dp.x - cx, dp.y - 6 - cy, [{ key: glyph('confirm', dev), text: 'Talk to duck' }], t, VIEW)
+    } else if (greetingUntil > t) {
+      drawBubble(g, player.x - cx, player.y - 22 - cy, [
+        { text: "Hey, I'm Youssef!" },
+        { text: 'Walk into a building or press M.' },
+      ], t, VIEW)
     } else if (startSign && Math.hypot(player.x - startSign.x, player.y - startSign.y) < HINT_RANGE) {
       drawBubble(g, startSign.x - cx, startSign.y - cy, [
         { key: glyph('move', dev), text: 'Move' },
@@ -294,12 +362,33 @@ export function createWorld(canvas, input, { onEnter, onReady, onStep } = {}) {
     if (destroyed || paused || ev.target !== canvas) return
     const w = toWorld(ev)
     if (ev.type === 'move') {
-      canvas.style.cursor = w && buildingAt(w.x, w.y) ? 'pointer' : ''
+      const over = w && (buildingAt(w.x, w.y) || isDuckHit(w.x, w.y, duckPosition(MAP.pond, t), MAP))
+      canvas.style.cursor = over ? 'pointer' : ''
       return
     }
     if (ev.type !== 'click' || ev.button !== 0 || !w) return
     const b = buildingAt(w.x, w.y)
     if (!b) {
+      if (isDuckHit(w.x, w.y, duckPosition(MAP.pond, t), MAP)) {
+        if (nearPond) {
+          nav = null
+          talkToDuck()
+          return
+        }
+        const shore = pondShoreTile(grid, MAP, tileOfFeet(player.x, player.y))
+        if (shore) {
+          const path = findPath(grid, tileOfFeet(player.x, player.y), shore)
+          if (path && path.length === 0) {
+            nav = null
+            talkToDuck()
+            return
+          }
+          if (path) {
+            nav = { pts: path.map((p) => feetOfTile(p.x, p.y)), i: 0, enter: null, talkDuck: true }
+            return
+          }
+        }
+      }
       nav = { pts: [{ x: w.x, y: w.y }], i: 0, enter: null }
       return
     }
@@ -317,9 +406,14 @@ export function createWorld(canvas, input, { onEnter, onReady, onStep } = {}) {
   })
 
   const offConfirm = input.on('confirm', () => {
-    if (destroyed || paused || !door) return
-    nav = null
-    fireEnter(door.section)
+    if (destroyed || paused) return
+    if (door) {
+      nav = null
+      fireEnter(door.section)
+    } else if (nearPond) {
+      nav = null
+      talkToDuck()
+    }
   })
 
   // ---- go --------------------------------------------------------------------------------
@@ -356,6 +450,13 @@ export function createWorld(canvas, input, { onEnter, onReady, onStep } = {}) {
       door = findDoorNear(player, player.facing, MAP.buildings)
       snapCamera(cam, camTarget(), VIEW, MAP_PX)
       if (!destroyed) render()
+    },
+    setNight(v) {
+      night = !!v
+      if (!destroyed) render()
+    },
+    isNight() {
+      return night
     },
     destroy() {
       if (destroyed) return

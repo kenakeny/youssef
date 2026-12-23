@@ -64,6 +64,7 @@ export const PALETTE = Object.freeze({
   trousers: '#3f4a7d',
   bubble: '#fdf6e3',
   ember: '#f2a03c',
+  night: '#141936',
 })
 
 /** Roof colour pair by name used in map.js. */

@@ -299,13 +299,23 @@ export function drawWaterShimmer(ctx, map, camX, camY, t, viewW = 320, viewH = 1
   }
 }
 
-/** Little duck that paddles in the pond (the "NPC idle"). Drawn each frame, no sprite sheet needed. */
-export function drawDuck(ctx, pond, camX, camY, t) {
+/** World-space position and facing direction of the paddling pond duck at time t. */
+export function duckPosition(pond, t) {
   const cx = ((pond.x0 + pond.x1 + 1) / 2) * T
   const cy = ((pond.y0 + pond.y1 + 1) / 2) * T
-  const x = Math.round(cx + Math.sin(t * 0.35) * 16) - camX
-  const y = Math.round(cy + Math.sin(t * 0.55 + 1) * 10 + Math.sin(t * 3) * 0.6) - camY
-  const dir = Math.cos(t * 0.35) >= 0 ? 1 : -1
+  return {
+    x: Math.round(cx + Math.sin(t * 0.35) * 16),
+    y: Math.round(cy + Math.sin(t * 0.55 + 1) * 10 + Math.sin(t * 3) * 0.6),
+    dir: Math.cos(t * 0.35) >= 0 ? 1 : -1,
+  }
+}
+
+/** Little duck that paddles in the pond (the "NPC idle"). Drawn each frame, no sprite sheet needed. */
+export function drawDuck(ctx, pond, camX, camY, t) {
+  const pos = duckPosition(pond, t)
+  const x = pos.x - camX
+  const y = pos.y - camY
+  const dir = pos.dir
   ctx.globalAlpha = 0.5
   ellipse(ctx, P.water1, x, y + 3, 6, 2)
   ctx.globalAlpha = 1

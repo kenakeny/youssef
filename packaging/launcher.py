@@ -31,11 +31,8 @@ def free_port(preferred: int = 8765) -> int:
 
 def main() -> None:
     root = bundle_dir()
-    data = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "YoussefPortfolio"
-    data.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("CONTENT_DIR", str(root / "content"))
     os.environ.setdefault("FRONTEND_DIST", str(root / "frontend" / "dist"))
-    os.environ.setdefault("DATA_DIR", str(data))
 
     import uvicorn
 

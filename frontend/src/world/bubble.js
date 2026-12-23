@@ -8,6 +8,25 @@ const ROW_H = 8 // pill height 7 + 1 gap
 const PAD_X = 3
 const PAD_Y = 2
 
+/** Word-wrap text into lines that fit within maxPx in the bitmap font. */
+export function wrapText(text, maxPx = 170) {
+  const words = String(text).trim().split(/\s+/).filter(Boolean)
+  if (!words.length) return ['']
+  const lines = []
+  let line = words[0]
+  for (let i = 1; i < words.length; i++) {
+    const next = `${line} ${words[i]}`
+    if (measureText(next) <= maxPx) {
+      line = next
+    } else {
+      lines.push(line)
+      line = words[i]
+    }
+  }
+  lines.push(line)
+  return lines
+}
+
 /** lines: [{ key?: string, text: string }]. Pure, so it can be unit-tested. */
 export function bubbleLayout(lines) {
   const keyW = Math.max(0, ...lines.map((l) => (l.key ? measureText(l.key) + 4 : 0)))

@@ -45,4 +45,30 @@ describe('HUD', () => {
     act(() => { vi.advanceTimersByTime(3100) })
     expect(screen.queryByText(/Controller connected/)).toBeNull()
   })
+
+  it('renders an achievement unlocked toast when provided', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    renderWithInput(
+      <HUD mode="world" achievement={{ id: 'duck-whisperer', title: 'Duck Whisperer', description: 'Talked to the pond duck 10 times' }} />,
+    )
+    expect(screen.getByText('Achievement Unlocked')).toBeTruthy()
+    expect(screen.getByText('Duck Whisperer')).toBeTruthy()
+    expect(screen.getByText('Talked to the pond duck 10 times')).toBeTruthy()
+  })
+
+  it('shows coffee counter only after first pickup and wires night toggle', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    const onToggleNight = vi.fn()
+    const { rerender } = renderWithInput(
+      <HUD mode="world" coffee={{ count: 0, total: 7 }} night={false} onToggleNight={onToggleNight} />,
+    )
+    expect(screen.queryByText(/0\/7/)).toBeNull()
+    const nightBtn = screen.getByRole('button', { name: 'Switch to night' })
+    nightBtn.click()
+    expect(onToggleNight).toHaveBeenCalledTimes(1)
+
+    rerender(<HUD mode="world" coffee={{ count: 3, total: 7 }} night={true} onToggleNight={onToggleNight} />)
+    expect(screen.getByText('☕ 3/7')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Switch to day' })).toBeTruthy()
+  })
 })

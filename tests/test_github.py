@@ -1,6 +1,6 @@
 import pytest
 
-from src.github.service import get_fetcher
+from src.github import get_fetcher
 from tests.conftest import FakeFetcher, raw_repo
 
 REPOS = [

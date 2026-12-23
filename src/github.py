@@ -1,4 +1,4 @@
-"""GitHub fetch, normalization and TTL cache."""
+"""GitHub repo fetching, filtering, and stale-while-error TTL caching."""
 
 import time
 from collections.abc import Awaitable, Callable
@@ -6,9 +6,15 @@ from collections.abc import Awaitable, Callable
 import httpx
 from fastapi import HTTPException
 
-from src.schemas.github import Repo
+from src.schemas import Repo
 
 Fetcher = Callable[[str, str | None], Awaitable[list[dict]]]
+
+# Practice / scratch repos that shouldn't clutter the portfolio's GitHub building.
+EXCLUDED_REPOS = {"oatest", "oss-sentinel"}
+
+# In-memory cache: username -> (monotonic timestamp, normalized repos).
+_cache: dict[str, tuple[float, list[Repo]]] = {}
 
 
 async def github_fetcher(username: str, token: str | None) -> list[dict]:
@@ -26,14 +32,12 @@ async def github_fetcher(username: str, token: str | None) -> list[dict]:
 
 
 def get_fetcher() -> Fetcher:
-    """Dependency; tests override it with a fake."""
+    """FastAPI dependency wrapper so tests can swap in a fake fetcher without monkeypatching."""
     return github_fetcher
 
 
-EXCLUDED_REPOS = {"oatest", "oss-sentinel"}
-
-
 def normalize(raw: list[dict], username: str = "") -> list[Repo]:
+    """Drop forks, the profile-README repo, and excluded scratch repos; sort newest push first."""
     excluded = EXCLUDED_REPOS | ({username.lower()} if username else set())
     repos = [
         Repo(
@@ -51,9 +55,6 @@ def normalize(raw: list[dict], username: str = "") -> list[Repo]:
     return sorted(repos, key=lambda r: r.pushed_at, reverse=True)
 
 
-_cache: dict[str, tuple[float, list[Repo]]] = {}
-
-
 def reset_cache() -> None:
     _cache.clear()
 
@@ -67,6 +68,7 @@ async def get_repos(
     try:
         repos = normalize(await fetcher(username, token), username)
     except Exception:
+        # Prefer slightly stale repo data over a broken panel if GitHub hiccups or rate-limits us.
         if hit:
             return hit[1]
         raise HTTPException(503, "GitHub is unavailable right now")
