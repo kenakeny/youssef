@@ -1,10 +1,18 @@
-import { useEffect, useMemo, useState } from 'react'
-import { getExperience, getGithubRepos, getProfile, getProjects, getSkills } from '../api/client.js'
-import { formatEducationEnd, formatRange, timeAgo } from '../ui/format.js'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { getExperience, getProfile, getProjects, getSkills } from '../api/client.js'
+import { formatEducationEnd, formatRange } from '../ui/format.js'
 import KenCanvas from './KenCanvas.jsx'
 import { PALETTE, PALETTE_STYLE_VARS } from './palettes.js'
 import ProjectVisual, { PROJECT_IMAGES } from './ProjectVisual.jsx'
 import './portfolio.css'
+
+const SECTIONS = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Work' },
+  { id: 'skills', label: 'Skills' },
+]
 
 const CATEGORIES = [
   { id: 'all', label: 'All' },
@@ -31,21 +39,28 @@ function githubHandle(url) {
   }
 }
 
+function isEditableTarget(target) {
+  return Boolean(target?.closest?.('input, textarea, select, [contenteditable="true"]'))
+}
+
 export default function PortfolioApp({ onEnterTown }) {
   const [profile, setProfile] = useState(null)
   const [experience, setExperience] = useState(null)
   const [projects, setProjects] = useState([])
   const [skills, setSkills] = useState(null)
-  const [repos, setRepos] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  const [activeNav, setActiveNav] = useState('about')
+  const [activeNav, setActiveNav] = useState('home')
+  const [scrollPct, setScrollPct] = useState(0)
+  const [showTop, setShowTop] = useState(false)
   const [expIdx, setExpIdx] = useState(0)
   const [spotIdx, setSpotIdx] = useState(0)
   const [category, setCategory] = useState('all')
   const [detailProject, setDetailProject] = useState(null)
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [copied, setCopied] = useState(false)
+  const lastFocusRef = useRef(null)
 
   useEffect(() => {
     document.title = profile?.name || 'Youssef Abdelazim'
@@ -58,14 +73,12 @@ export default function PortfolioApp({ onEnterTown }) {
       getExperience(),
       getProjects(),
       getSkills(),
-      getGithubRepos(6),
-    ]).then(([pRes, eRes, prRes, sRes, gRes]) => {
+    ]).then(([pRes, eRes, prRes, sRes]) => {
       if (ignore) return
       if (pRes.status === 'fulfilled') setProfile(pRes.value)
       if (eRes.status === 'fulfilled') setExperience(eRes.value)
       if (prRes.status === 'fulfilled') setProjects(prRes.value)
       if (sRes.status === 'fulfilled') setSkills(sRes.value)
-      if (gRes.status === 'fulfilled') setRepos(gRes.value)
       if (pRes.status === 'rejected' && prRes.status === 'rejected') {
         setError('Could not load portfolio data from the API.')
       }
@@ -74,29 +87,35 @@ export default function PortfolioApp({ onEnterTown }) {
     return () => { ignore = true }
   }, [])
 
-  // Highlight active section in navbar on scroll
+  // Track scroll progress, back-to-top visibility, and active section
   useEffect(() => {
-    const ids = ['about', 'experience', 'projects', 'skills']
-    const els = ids.map((id) => document.getElementById(id)).filter(Boolean)
-    if (!els.length || typeof IntersectionObserver === 'undefined') return undefined
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-        if (visible[0]?.target?.id) setActiveNav(visible[0].target.id)
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.4] },
-    )
-    els.forEach((el) => obs.observe(el))
-    return () => obs.disconnect()
+    const onScroll = () => {
+      const doc = document.documentElement
+      const max = Math.max(1, doc.scrollHeight - window.innerHeight)
+      const y = window.scrollY
+      setScrollPct(Math.min(100, Math.max(0, (y / max) * 100)))
+      setShowTop(y > 420)
+
+      // Determine active section by viewport anchor (top + 30%)
+      const anchor = y + window.innerHeight * 0.3
+      let current = 'home'
+      for (const s of SECTIONS) {
+        const el = document.getElementById(s.id)
+        if (el && el.offsetTop <= anchor) current = s.id
+      }
+      setActiveNav(current)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [loading])
 
-  // Close project detail modal on Escape
-  useEffect(() => {
-    if (!detailProject) return undefined
-    const onKey = (e) => { if (e.key === 'Escape') setDetailProject(null) }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [detailProject])
+  const jumpToSection = useCallback((id) => {
+    const el = document.getElementById(id)
+    if (!el) return
+    setActiveNav(id)
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
 
   const featured = useMemo(() => {
     const list = projects.filter((p) => p.featured)
@@ -106,6 +125,110 @@ export default function PortfolioApp({ onEnterTown }) {
   const visibleProjects = useMemo(() => (
     category === 'all' ? projects : projects.filter((p) => p.category === category)
   ), [projects, category])
+
+  const openDetail = useCallback((project) => {
+    lastFocusRef.current = document.activeElement
+    setDetailProject(project)
+  }, [])
+
+  const closeDetail = useCallback(() => {
+    setDetailProject(null)
+    requestAnimationFrame(() => lastFocusRef.current?.focus?.())
+  }, [])
+
+  // Lock background scroll while a modal is open
+  useEffect(() => {
+    if (!detailProject && !shortcutsOpen) return undefined
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prev }
+  }, [detailProject, shortcutsOpen])
+
+  // Global keyboard navigation:
+  // ↑ / ↓ (or j / k): step between sections smoothly
+  // ← / →: cycle Spotlight carousel (or step Prev/Next project when modal is open)
+  // 1-5: jump directly to Home / About / Experience / Work / Skills
+  // T: enter Town Mode · ?: toggle shortcuts · Esc: close modal
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      if (isEditableTarget(e.target)) return
+
+      if (e.key === 'Escape') {
+        if (shortcutsOpen) { setShortcutsOpen(false); return }
+        if (detailProject) { closeDetail(); return }
+        return
+      }
+
+      if (e.key === '?') {
+        e.preventDefault()
+        setShortcutsOpen((v) => !v)
+        return
+      }
+
+      // Inside project detail modal: ← / → flips through projects like a deck
+      if (detailProject) {
+        const deck = visibleProjects.length > 0 ? visibleProjects : projects
+        const idx = deck.findIndex((p) => p.id === detailProject.id)
+        if (idx >= 0 && e.key === 'ArrowRight') {
+          e.preventDefault()
+          setDetailProject(deck[(idx + 1) % deck.length])
+        } else if (idx >= 0 && e.key === 'ArrowLeft') {
+          e.preventDefault()
+          setDetailProject(deck[(idx - 1 + deck.length) % deck.length])
+        }
+        return
+      }
+
+      if (shortcutsOpen) return
+
+      // Don't hijack arrow keys when user is navigating inside a tablist
+      if (e.target?.closest?.('[role="tablist"]')) return
+
+      if (e.key === 'ArrowDown' || e.key === 'j') {
+        e.preventDefault()
+        const i = SECTIONS.findIndex((s) => s.id === activeNav)
+        const next = SECTIONS[Math.min(SECTIONS.length - 1, Math.max(0, i) + 1)]
+        if (next) jumpToSection(next.id)
+        return
+      }
+
+      if (e.key === 'ArrowUp' || e.key === 'k') {
+        e.preventDefault()
+        const i = SECTIONS.findIndex((s) => s.id === activeNav)
+        const prev = SECTIONS[Math.max(0, i - 1)]
+        if (prev) jumpToSection(prev.id)
+        return
+      }
+
+      if (e.key === 'ArrowRight' && featured.length > 1) {
+        e.preventDefault()
+        setSpotIdx((i) => (i + 1) % featured.length)
+        return
+      }
+
+      if (e.key === 'ArrowLeft' && featured.length > 1) {
+        e.preventDefault()
+        setSpotIdx((i) => (i - 1 + featured.length) % featured.length)
+        return
+      }
+
+      if (e.key === 't' || e.key === 'T') {
+        e.preventDefault()
+        onEnterTown()
+        return
+      }
+
+      const num = Number(e.key)
+      if (num >= 1 && num <= SECTIONS.length) {
+        e.preventDefault()
+        jumpToSection(SECTIONS[num - 1].id)
+      }
+    }
+
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [activeNav, detailProject, shortcutsOpen, featured.length, visibleProjects, projects, jumpToSection, closeDetail, onEnterTown])
 
   const activeSpot = featured[spotIdx % Math.max(1, featured.length)] ?? null
   const jobs = experience?.jobs ?? []
@@ -147,32 +270,84 @@ export default function PortfolioApp({ onEnterTown }) {
 
   const openProjectById = (projectId) => {
     const found = projects.find((p) => p.id === projectId)
-    if (found) setDetailProject(found)
+    if (found) openDetail(found)
   }
+
+  const modalDeck = visibleProjects.length > 0 ? visibleProjects : projects
+  const modalIndex = detailProject ? modalDeck.findIndex((p) => p.id === detailProject.id) : -1
 
   return (
     <div className="pf-shell" style={PALETTE_STYLE_VARS}>
-      {/* Sticky Header */}
+      <a href="#about" className="pf-skip-link">Skip to content</a>
+
+      {/* Sticky Header with subtle scroll-progress hairline */}
       <header className="pf-header">
+        <div className="pf-progress" style={{ width: `${scrollPct}%` }} aria-hidden="true" />
         <div className="pf-header-inner">
           <div className="pf-brand-group">
-            <a href="#home" className="pf-brand">{profile?.name ?? 'Youssef Abdelazim'}</a>
+            <a href="#home" className="pf-brand" onClick={(e) => { e.preventDefault(); jumpToSection('home') }}>
+              {profile?.name ?? 'Youssef Abdelazim'}
+            </a>
             <nav className="pf-nav" aria-label="Primary">
-              <a href="#about" className={activeNav === 'about' ? 'is-active' : ''}>About</a>
-              <a href="#experience" className={activeNav === 'experience' ? 'is-active' : ''}>Experience</a>
-              <a href="#projects" className={activeNav === 'projects' ? 'is-active' : ''}>Work</a>
-              <a href="#skills" className={activeNav === 'skills' ? 'is-active' : ''}>Skills</a>
+              {SECTIONS.slice(1).map((s) => (
+                <a
+                  key={s.id}
+                  href={`#${s.id}`}
+                  className={activeNav === s.id ? 'is-active' : ''}
+                  onClick={(e) => { e.preventDefault(); jumpToSection(s.id) }}
+                >
+                  {s.label}
+                </a>
+              ))}
             </nav>
           </div>
 
           <div className="pf-header-actions">
-            <button type="button" className="pf-town-pill" onClick={onEnterTown}>
+            <button
+              type="button"
+              className="pf-icon-btn"
+              title="Keyboard shortcuts (?)"
+              aria-label="Keyboard shortcuts"
+              onClick={() => setShortcutsOpen(true)}
+            >
+              ?
+            </button>
+            <button type="button" className="pf-town-pill" onClick={onEnterTown} title="Switch to playable Town Mode (T)">
               <span className="pf-dot" aria-hidden="true" />
               Town Mode
             </button>
           </div>
         </div>
+
+        {/* Mobile quick-jump bar */}
+        <nav className="pf-mobile-nav" aria-label="Sections">
+          {SECTIONS.slice(1).map((s) => (
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              className={activeNav === s.id ? 'is-active' : ''}
+              onClick={(e) => { e.preventDefault(); jumpToSection(s.id) }}
+            >
+              {s.label}
+            </a>
+          ))}
+        </nav>
       </header>
+
+      {/* Quiet Right-Edge Section Rail (Desktop) */}
+      <aside className="pf-rail" aria-label="Section navigation">
+        {SECTIONS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            className={`pf-rail-dot${activeNav === s.id ? ' is-active' : ''}`}
+            aria-label={`Jump to ${s.label}`}
+            aria-current={activeNav === s.id ? 'true' : undefined}
+            data-label={s.label}
+            onClick={() => jumpToSection(s.id)}
+          />
+        ))}
+      </aside>
 
       <main className="pf-main">
         {/* 1. Hero */}
@@ -196,7 +371,13 @@ export default function PortfolioApp({ onEnterTown }) {
 
               <div className="pf-hero-ctas">
                 <a href={`mailto:${email}`} className="pf-btn-primary">Get in touch</a>
-                <a href="#projects" className="pf-btn-secondary">Selected work</a>
+                <a
+                  href="#projects"
+                  className="pf-btn-secondary"
+                  onClick={(e) => { e.preventDefault(); jumpToSection('projects') }}
+                >
+                  Selected work
+                </a>
                 <button type="button" className="pf-btn-ghost" onClick={onEnterTown}>
                   Walk my town →
                 </button>
@@ -251,7 +432,20 @@ export default function PortfolioApp({ onEnterTown }) {
           <section id="experience" className="pf-section">
             <h2 className="pf-sec-head">Experience</h2>
             <div className="pf-exp-grid">
-              <div className="pf-exp-tabs" role="tablist" aria-label="Work experience">
+              <div
+                className="pf-exp-tabs"
+                role="tablist"
+                aria-label="Work experience"
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                    e.preventDefault()
+                    setExpIdx((i) => (i + 1) % jobs.length)
+                  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                    e.preventDefault()
+                    setExpIdx((i) => (i - 1 + jobs.length) % jobs.length)
+                  }
+                }}
+              >
                 {jobs.map((job, idx) => (
                   <button
                     key={job.id}
@@ -323,7 +517,14 @@ export default function PortfolioApp({ onEnterTown }) {
               <>
                 <div className="pf-surface pf-spotlight">
                   <div className="pf-spot-grid">
-                    <div className="pf-spot-visual">
+                    <div
+                      className="pf-spot-visual"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Open ${activeSpot.title} details`}
+                      onClick={() => openDetail(activeSpot)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(activeSpot) } }}
+                    >
                       <ProjectVisual project={activeSpot} palette={PALETTE} />
                     </div>
                     <div className="pf-spot-info">
@@ -338,7 +539,7 @@ export default function PortfolioApp({ onEnterTown }) {
 
                       <div className="pf-spot-actions">
                         <div className="pf-spot-links">
-                          <button type="button" className="is-primary" onClick={() => setDetailProject(activeSpot)}>
+                          <button type="button" className="is-primary" onClick={() => openDetail(activeSpot)}>
                             Read details
                           </button>
                           {activeSpot.demo_url && (
@@ -350,6 +551,7 @@ export default function PortfolioApp({ onEnterTown }) {
                         </div>
 
                         <div className="pf-spot-nav">
+                          <span className="pf-spot-count">{spotIdx + 1}/{featured.length}</span>
                           <button
                             type="button"
                             className="pf-circle-btn"
@@ -388,18 +590,21 @@ export default function PortfolioApp({ onEnterTown }) {
 
             {/* Category Filters */}
             <div className="pf-filters" role="tablist" aria-label="Filter projects">
-              {CATEGORIES.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={category === c.id}
-                  className={`pf-filter-btn${category === c.id ? ' is-active' : ''}`}
-                  onClick={() => setCategory(c.id)}
-                >
-                  {c.label}
-                </button>
-              ))}
+              {CATEGORIES.map((c) => {
+                const count = c.id === 'all' ? projects.length : projects.filter((p) => p.category === c.id).length
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={category === c.id}
+                    className={`pf-filter-btn${category === c.id ? ' is-active' : ''}`}
+                    onClick={() => setCategory(c.id)}
+                  >
+                    {c.label} <span className="pf-filter-count">{count}</span>
+                  </button>
+                )
+              })}
             </div>
 
             {/* Project Cards Grid */}
@@ -409,7 +614,7 @@ export default function PortfolioApp({ onEnterTown }) {
                   key={p.id}
                   type="button"
                   className="pf-surface pf-proj-card"
-                  onClick={() => setDetailProject(p)}
+                  onClick={() => openDetail(p)}
                 >
                   <div>
                     {p.highlight && <div className="pf-proj-metric">{p.highlight}</div>}
@@ -425,7 +630,7 @@ export default function PortfolioApp({ onEnterTown }) {
           </section>
         )}
 
-        {/* 5. Skills, Recent GitHub & Contact */}
+        {/* 5. Skills & Contact */}
         {!loading && (
           <section id="skills" className="pf-section">
             <h2 className="pf-sec-head">Skills &amp; Contact</h2>
@@ -483,36 +688,35 @@ export default function PortfolioApp({ onEnterTown }) {
                 </div>
               </aside>
             </div>
-
-            {repos.length > 0 && (
-              <div className="pf-repos-strip">
-                <div className="pf-mini-label">RECENT GITHUB REPOSITORIES</div>
-                <div className="pf-repos-grid">
-                  {repos.slice(0, 6).map((r) => (
-                    <a key={r.name} href={r.url} target="_blank" rel="noopener noreferrer" className="pf-repo-item">
-                      <span className="pf-repo-name">{r.name}</span>
-                      <span className="pf-repo-desc">{r.description || 'View repository on GitHub'}</span>
-                      <span className="pf-repo-meta">
-                        {r.language ? `${r.language} · ` : ''}{timeAgo(r.pushed_at)}
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
           </section>
         )}
 
         <footer className="pf-footer">
-          {profile?.name ?? 'Youssef Abdelazim'} · {profile?.location ?? 'Cairo, Egypt'} · 2026
+          <div>{profile?.name ?? 'Youssef Abdelazim'} · {profile?.location ?? 'Cairo, Egypt'} · 2026</div>
+          <div className="pf-kbd-hint">
+            <kbd>↑</kbd><kbd>↓</kbd> sections · <kbd>←</kbd><kbd>→</kbd> projects · <kbd>T</kbd> town mode · <kbd>?</kbd> shortcuts
+          </div>
         </footer>
       </main>
 
-      {/* Project Detail Modal */}
+      {/* Subtle Back-to-Top button */}
+      {showTop && (
+        <button
+          type="button"
+          className="pf-top-btn"
+          aria-label="Back to top"
+          title="Back to top"
+          onClick={() => jumpToSection('home')}
+        >
+          ↑
+        </button>
+      )}
+
+      {/* Project Detail Modal with Prev / Next deck controls */}
       {detailProject && (
         <div
           className="pf-modal-backdrop"
-          onMouseDown={(e) => { if (e.target === e.currentTarget) setDetailProject(null) }}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) closeDetail() }}
         >
           <article className="pf-modal" role="dialog" aria-modal="true" aria-label={detailProject.title}>
             <div className="pf-modal-head">
@@ -524,7 +728,7 @@ export default function PortfolioApp({ onEnterTown }) {
                 type="button"
                 className="pf-modal-close"
                 aria-label="Close project details"
-                onClick={() => setDetailProject(null)}
+                onClick={closeDetail}
               >
                 ✕
               </button>
@@ -554,18 +758,73 @@ export default function PortfolioApp({ onEnterTown }) {
             </div>
 
             <div className="pf-modal-actions">
-              {detailProject.demo_url && (
-                <a href={detailProject.demo_url} target="_blank" rel="noopener noreferrer" className="pf-btn-primary">
-                  Live demo ↗
-                </a>
-              )}
-              {detailProject.repo_url && (
-                <a href={detailProject.repo_url} target="_blank" rel="noopener noreferrer" className="pf-btn-secondary">
-                  GitHub repo ↗
-                </a>
+              <div className="pf-modal-links">
+                {detailProject.demo_url && (
+                  <a href={detailProject.demo_url} target="_blank" rel="noopener noreferrer" className="pf-btn-primary">
+                    Live demo ↗
+                  </a>
+                )}
+                {detailProject.repo_url && (
+                  <a href={detailProject.repo_url} target="_blank" rel="noopener noreferrer" className="pf-btn-secondary">
+                    GitHub repo ↗
+                  </a>
+                )}
+              </div>
+
+              {modalIndex >= 0 && modalDeck.length > 1 && (
+                <div className="pf-modal-deck">
+                  <button
+                    type="button"
+                    className="pf-circle-btn"
+                    aria-label="Previous project"
+                    title="Previous project (←)"
+                    onClick={() => setDetailProject(modalDeck[(modalIndex - 1 + modalDeck.length) % modalDeck.length])}
+                  >
+                    ‹
+                  </button>
+                  <span className="pf-spot-count">{modalIndex + 1}/{modalDeck.length}</span>
+                  <button
+                    type="button"
+                    className="pf-circle-btn"
+                    aria-label="Next project"
+                    title="Next project (→)"
+                    onClick={() => setDetailProject(modalDeck[(modalIndex + 1) % modalDeck.length])}
+                  >
+                    ›
+                  </button>
+                </div>
               )}
             </div>
           </article>
+        </div>
+      )}
+
+      {/* Keyboard Shortcuts Cheat Sheet Modal */}
+      {shortcutsOpen && (
+        <div
+          className="pf-modal-backdrop"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setShortcutsOpen(false) }}
+        >
+          <div className="pf-modal pf-modal-sm" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+            <div className="pf-modal-head">
+              <h3 className="pf-modal-title" style={{ marginTop: 0 }}>Keyboard shortcuts</h3>
+              <button
+                type="button"
+                className="pf-modal-close"
+                aria-label="Close shortcuts"
+                onClick={() => setShortcutsOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <ul className="pf-shortcut-list">
+              <li><span>Next / previous section</span><span><kbd>↓</kbd> / <kbd>↑</kbd></span></li>
+              <li><span>Jump to section 1–5</span><span><kbd>1</kbd> – <kbd>5</kbd></span></li>
+              <li><span>Cycle featured / modal projects</span><span><kbd>←</kbd> / <kbd>→</kbd></span></li>
+              <li><span>Enter playable Town Mode</span><span><kbd>T</kbd></span></li>
+              <li><span>Close modal</span><span><kbd>Esc</kbd></span></li>
+            </ul>
+          </div>
         </div>
       )}
     </div>
