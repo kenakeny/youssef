@@ -6,7 +6,7 @@ import { SfxProvider } from './audio/react.js'
 import App from './App.jsx'
 import './ui/styles.css'
 
-const sfx = createSfx()
+const sfx = createSfx({ base: `${import.meta.env.BASE_URL}sfx/` })
 if (import.meta.env.DEV) window.__sfx = sfx // dev-only handle for debugging sounds
 
 createRoot(document.getElementById('root')).render(

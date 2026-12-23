@@ -220,7 +220,7 @@ export default function PortfolioApp({ onEnterTown }) {
               <aside className="pf-about-side">
                 <div className="pf-portrait-wrap">
                   <img
-                    src="/images/profile.jpg"
+                    src={`${import.meta.env.BASE_URL}images/profile.jpg`}
                     alt={profile.name || 'Youssef Abdelazim'}
                     className="pf-portrait"
                   />

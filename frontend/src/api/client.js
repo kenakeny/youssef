@@ -10,10 +10,13 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, init = {}) {
+const STATIC_MODE = import.meta.env?.VITE_STATIC_API === '1'
+const BASE_URL = import.meta.env?.BASE_URL ?? '/'
+
+async function fetchJson(url, init = {}) {
   let res
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(url, {
       ...init,
       headers: { Accept: 'application/json', ...(init.headers ?? {}) },
     })
@@ -35,15 +38,28 @@ async function request(path, init = {}) {
   }
 }
 
+const request = (path, init = {}) => fetchJson(`/api${path}`, init)
+const requestStatic = (file) => fetchJson(`${BASE_URL}api-static/${file}`)
+
 /** getProfile() -> Profile */
-export const getProfile = () => request('/profile')
+export const getProfile = () => (STATIC_MODE ? requestStatic('profile.json') : request('/profile'))
 /** getExperience() -> {jobs: [Job], education: [Education]} */
-export const getExperience = () => request('/experience')
+export const getExperience = () => (STATIC_MODE ? requestStatic('experience.json') : request('/experience'))
 /** getProjects() -> [Project] */
-export const getProjects = () => request('/projects')
+export const getProjects = () => (STATIC_MODE ? requestStatic('projects.json') : request('/projects'))
 /** getProject(id) -> Project (404 throws ApiError) */
-export const getProject = (id) => request(`/projects/${encodeURIComponent(id)}`)
+export const getProject = async (id) => {
+  if (!STATIC_MODE) return request(`/projects/${encodeURIComponent(id)}`)
+  const items = await requestStatic('projects.json')
+  const found = items.find((p) => p.id === id)
+  if (!found) throw new ApiError(404, 'Project not found')
+  return found
+}
 /** getSkills() -> {stack: [{category, items}], learning: [{area, topics}]} */
-export const getSkills = () => request('/skills')
+export const getSkills = () => (STATIC_MODE ? requestStatic('skills.json') : request('/skills'))
 /** getGithubRepos(limit = 12) -> [Repo] */
-export const getGithubRepos = (limit = 12) => request(`/github/repos?limit=${limit}`)
+export const getGithubRepos = async (limit = 12) => {
+  if (!STATIC_MODE) return request(`/github/repos?limit=${limit}`)
+  const items = await requestStatic('github-repos.json')
+  return items.slice(0, limit)
+}

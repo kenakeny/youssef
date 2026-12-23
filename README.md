@@ -33,6 +33,7 @@ npm --prefix frontend run build
 .venv\Scripts\python -m uvicorn src:app --port 8000
 ```
 
+- **GitHub Pages (automatic):** push to `main` (and enable **Settings → Pages → Source: GitHub Actions**). `.github/workflows/deploy.yml` exports `content/*.yaml` + your GitHub repos into static JSON, builds `frontend/dist`, and deploys automatically on every push **and every Sunday** to keep repos fresh. Once you buy a custom domain, drop it into `frontend/public/CNAME`.
 - **FastAPI Cloud:** run `npm --prefix frontend run build`, set `GITHUB_TOKEN` as a secret, and run `fastapi deploy` from the repo root.
 - **Standalone Windows `.exe`:** run `.venv\Scripts\python packaging\build.py` to output `dist/YoussefPortfolio.exe` (see [packaging/README.md](packaging/README.md)).
 
