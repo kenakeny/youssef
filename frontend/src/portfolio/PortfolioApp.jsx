@@ -3,7 +3,7 @@ import { getExperience, getGithubRepos, getProfile, getProjects, getSkills } fro
 import { formatEducationEnd, formatRange, timeAgo } from '../ui/format.js'
 import KenCanvas from './KenCanvas.jsx'
 import { PALETTE, PALETTE_STYLE_VARS } from './palettes.js'
-import ProjectVisual from './ProjectVisual.jsx'
+import ProjectVisual, { PROJECT_IMAGES } from './ProjectVisual.jsx'
 import './portfolio.css'
 
 const CATEGORIES = [
@@ -217,30 +217,31 @@ export default function PortfolioApp({ onEnterTown }) {
                 {aboutParagraphs.map((para, i) => <p key={i}>{para}</p>)}
               </div>
 
-              {education && (
-                <aside className="pf-surface pf-edu-card">
-                  <div className="pf-edu-top">
-                    <span>EDUCATION</span>
-                    <span>{formatEducationEnd(education.end, education.expected)}</span>
-                  </div>
-                  <div>
-                    <div className="pf-edu-degree">{education.degree}</div>
-                    <div className="pf-edu-school">{education.school}</div>
-                    <div className="pf-pills" style={{ marginTop: 12 }}>
-                      {education.gpa && <span className="pf-pill pf-pill-accent">GPA {education.gpa}</span>}
-                      {education.rank && <span className="pf-pill pf-pill-warm">Ranked {education.rank}</span>}
+              <aside className="pf-about-side">
+                <div className="pf-portrait-wrap">
+                  <img
+                    src="/images/profile.jpg"
+                    alt={profile.name || 'Youssef Abdelazim'}
+                    className="pf-portrait"
+                  />
+                </div>
+                {education && (
+                  <div className="pf-surface pf-edu-card">
+                    <div className="pf-edu-top">
+                      <span>EDUCATION</span>
+                      <span>{formatEducationEnd(education.end, education.expected)}</span>
+                    </div>
+                    <div>
+                      <div className="pf-edu-degree">{education.degree}</div>
+                      <div className="pf-edu-school">{education.school}</div>
+                      <div className="pf-pills" style={{ marginTop: 12 }}>
+                        {education.gpa && <span className="pf-pill pf-pill-accent">GPA {education.gpa}</span>}
+                        {education.rank && <span className="pf-pill pf-pill-warm">Ranked {education.rank}</span>}
+                      </div>
                     </div>
                   </div>
-                  <div className="pf-edu-divider">
-                    <span className="pf-mini-label">CORE TOOLKIT</span>
-                    <div className="pf-pills">
-                      {['Python', 'PyTorch', 'ONNX', 'FastAPI', 'C++17 / ROS 2', 'React'].map((item) => (
-                        <span key={item} className="pf-pill">{item}</span>
-                      ))}
-                    </div>
-                  </div>
-                </aside>
-              )}
+                )}
+              </aside>
             </div>
           </section>
         )}
@@ -528,6 +529,16 @@ export default function PortfolioApp({ onEnterTown }) {
                 ✕
               </button>
             </div>
+
+            {PROJECT_IMAGES[detailProject.id] && (
+              <div className="pf-modal-media">
+                <img
+                  src={PROJECT_IMAGES[detailProject.id].src}
+                  alt={PROJECT_IMAGES[detailProject.id].alt}
+                  className={`pf-media-img${PROJECT_IMAGES[detailProject.id].fit === 'contain' ? ' is-contain' : ''}`}
+                />
+              </div>
+            )}
 
             <div className="pf-modal-body">
               <p style={{ color: 'var(--pf-text)' }}>{detailProject.summary}</p>

@@ -1,56 +1,28 @@
+export const PROJECT_IMAGES = {
+  voguecity: { src: '/images/voguecity.png', alt: 'VogueCity multimodal fashion captioning studio interface', fit: 'cover' },
+  bemo: { src: '/images/bemo.gif', alt: 'BEMO autonomous 3-robot hospital fleet simulation in ROS 2', fit: 'contain' },
+  outperforming: { src: '/images/outperforming.png', alt: 'Outperforming ETF ensemble performance vs SPY benchmark', fit: 'contain' },
+  visionai: { src: '/images/visionai.png', alt: 'VisionAI batched object detection workbench screenshot', fit: 'cover' },
+  zero2synced: { src: '/images/zero2synced.jpg', alt: 'Zero2Synced AI connector agent', fit: 'contain' },
+  'fraud-detection-tabm': { src: '/images/fraud-detection-tabm.png', alt: 'Credit card fraud detection PR curves comparing TabM and KANs', fit: 'contain' },
+  'endless-hour': { src: '/images/endless-hour.png', alt: 'Endless Hour 2D action platformer environment artwork', fit: 'cover' },
+}
+
 export default function ProjectVisual({ project, palette }) {
   const { surface, bg, text, muted, a1, a2, a3, a4, border } = palette
   const id = project?.id ?? ''
+  const media = PROJECT_IMAGES[id]
 
-  if (id === 'voguecity') {
+  if (media) {
     return (
-      <svg viewBox="0 0 360 215" className="pf-spot-svg" role="img" aria-label="VogueCity multimodal captioning preview">
-        <rect x="8" y="8" width="344" height="199" rx="14" fill={surface} stroke={border} />
-        <rect x="26" y="30" width="106" height="150" rx="10" fill={bg} stroke={a1} strokeOpacity="0.45" />
-        <circle cx="79" cy="94" r="34" fill={a1} fillOpacity="0.22" />
-        <circle cx="79" cy="94" r="15" fill={a4} fillOpacity="0.52" />
-        <text x="48" y="164" fill={a1} fontSize="10" fontFamily="JetBrains Mono, monospace">GRAD-CAM</text>
-        <text x="150" y="52" fill={a2} fontSize="10" fontFamily="JetBrains Mono, monospace">ONNX LATE FUSION · INT8</text>
-        <text x="150" y="84" fill={text} fontSize="13" fontFamily="Libre Baskerville, Georgia, serif">“Tailored wool overcoat</text>
-        <text x="150" y="105" fill={text} fontSize="13" fontFamily="Libre Baskerville, Georgia, serif">with notched lapels and</text>
-        <text x="150" y="126" fill={text} fontSize="13" fontFamily="Libre Baskerville, Georgia, serif">structured shoulders.”</text>
-        <text x="150" y="166" fill={muted} fontSize="11" fontFamily="JetBrains Mono, monospace">METEOR 0.674 · BLEU-4 0.343</text>
-      </svg>
-    )
-  }
-
-  if (id === 'bemo') {
-    return (
-      <svg viewBox="0 0 360 215" className="pf-spot-svg" role="img" aria-label="BEMO autonomous hospital robot fleet simulation diagram">
-        <rect x="8" y="8" width="344" height="199" rx="14" fill={surface} stroke={border} />
-        <rect x="74" y="82" width="34" height="46" rx="6" fill={bg} stroke={border} />
-        <rect x="160" y="112" width="52" height="22" rx="6" fill={bg} stroke={border} />
-        <path d="M40 162 L122 162 L122 86 L228 86 L228 54 L314 54" fill="none" stroke={a1} strokeWidth="2.6" strokeDasharray="6 4" />
-        <path d="M46 58 L168 58 L168 148 L298 148" fill="none" stroke={a2} strokeWidth="2" strokeDasharray="4 4" />
-        <circle cx="122" cy="86" r="17" fill={a1} fillOpacity="0.2" />
-        <circle cx="122" cy="86" r="6" fill={a1} />
-        <circle cx="228" cy="148" r="14" fill={a2} fillOpacity="0.2" />
-        <circle cx="228" cy="148" r="5.5" fill={a2} />
-        <circle cx="314" cy="54" r="6" fill={a3} />
-        <text x="26" y="32" fill={muted} fontSize="10" fontFamily="JetBrains Mono, monospace">ROS 2 · 3-ROBOT PSO DISPATCH</text>
-        <text x="206" y="188" fill={a1} fontSize="11" fontFamily="JetBrains Mono, monospace">-61.1% EMERG. TIME</text>
-      </svg>
-    )
-  }
-
-  if (id === 'outperforming') {
-    return (
-      <svg viewBox="0 0 360 215" className="pf-spot-svg" role="img" aria-label="Outperforming ETF prediction curve">
-        <rect x="8" y="8" width="344" height="199" rx="14" fill={surface} stroke={border} />
-        <line x1="30" y1="176" x2="330" y2="176" stroke={border} />
-        <line x1="30" y1="126" x2="330" y2="126" stroke={border} strokeDasharray="3 4" />
-        <line x1="30" y1="76" x2="330" y2="76" stroke={border} strokeDasharray="3 4" />
-        <path d="M32 162 C90 146, 140 124, 210 92 C258 70, 295 58, 326 44" fill="none" stroke={a1} strokeWidth="2.8" />
-        <path d="M32 170 C105 158, 180 144, 326 116" fill="none" stroke={a2} strokeWidth="1.8" strokeDasharray="4 4" />
-        <circle cx="326" cy="44" r="5" fill={a1} />
-        <text x="26" y="32" fill={muted} fontSize="10" fontFamily="JetBrains Mono, monospace">WALK-FORWARD VALIDATION · 4M ROWS</text>
-        <text x="242" y="192" fill={a1} fontSize="11" fontFamily="JetBrains Mono, monospace">AUC 0.757</text>
-      </svg>
+      <div className="pf-media-frame">
+        <img
+          src={media.src}
+          alt={media.alt}
+          className={`pf-media-img${media.fit === 'contain' ? ' is-contain' : ''}`}
+          loading="lazy"
+        />
+      </div>
     )
   }
 
