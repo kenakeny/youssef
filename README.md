@@ -1,4 +1,4 @@
-# youssef abdelazim — portfolio
+# youssef abdelazim
 
 My personal portfolio built with **Vite**, **React 18**, and **FastAPI**. Clean and scannable by default (with a playful spring-physics `KEN` hero), plus an optional playable pixel-art **Town Mode** because I have a habit of turning small side projects into unnecessarily large ones.
 
