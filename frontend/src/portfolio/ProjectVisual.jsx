@@ -3,11 +3,13 @@ const BASE = import.meta.env?.BASE_URL ?? '/'
 export const PROJECT_IMAGES = {
   voguecity: { src: `${BASE}images/voguecity.png`, alt: 'VogueCity multimodal fashion captioning studio interface', fit: 'cover' },
   bemo: { src: `${BASE}images/bemo.gif`, alt: 'BEMO autonomous 3-robot hospital fleet simulation in ROS 2', fit: 'contain' },
-  outperforming: { src: `${BASE}images/outperforming.png`, alt: 'Outperforming ETF ensemble performance vs SPY benchmark', fit: 'contain' },
+  outperforming: { src: `${BASE}images/outperforming.png`, alt: 'Outperforming ETF screener UI with score distribution, model agreement, and sparklines', fit: 'cover' },
+  fote: { src: `${BASE}images/fote.png`, alt: 'Factions of the Elite Discord RPG grid-based mini-game embed', fit: 'contain' },
+  learngram: { src: `${BASE}images/learngram.png`, alt: 'LearnGram RAG-powered technical study feed interface', fit: 'cover' },
   visionai: { src: `${BASE}images/visionai.png`, alt: 'VisionAI batched object detection workbench screenshot', fit: 'cover' },
-  zero2synced: { src: `${BASE}images/zero2synced.jpg`, alt: 'Zero2Synced AI connector agent', fit: 'contain' },
-  'fraud-detection-tabm': { src: `${BASE}images/fraud-detection-tabm.png`, alt: 'Credit card fraud detection PR curves comparing TabM and KANs', fit: 'contain' },
+  zero2synced: { src: `${BASE}images/zero2synced.png`, alt: 'Zero2Synced AI data pipeline agent dashboard', fit: 'cover' },
   'endless-hour': { src: `${BASE}images/endless-hour.png`, alt: 'Endless Hour 2D action platformer environment artwork', fit: 'cover' },
+  'smart-parking-system': { src: `${BASE}images/smart-parking-system.jpg`, alt: 'Smart Parking System Arduino hardware prototype with RFID, LCD, IR sensors, and servo gate', fit: 'cover' },
 }
 
 export default function ProjectVisual({ project, palette }) {
